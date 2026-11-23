@@ -3,10 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Новый чат</title>
+<title>Ксенон</title>
 <link id="fav1" rel="shortcut icon" type="image/png">
 <link id="fav2" rel="icon" type="image/png">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Lora:wght@400;500&display=swap" rel="stylesheet">
 <script>
 (function(){
   var c = document.createElement('canvas');
@@ -500,6 +499,78 @@ textarea::placeholder {
     padding-top: 18vh;
   }
 }
+
+/* ===== v2: ответы Markdown, статус, карточки артефактов, панель справа ===== */
+.msg.ai { white-space: normal; max-width: 100%; }
+.msg.user { white-space: pre-wrap; }
+.msg .note { color: var(--sub); font-size: 13px; margin-top: 8px; }
+.md p { margin: 0 0 0.7em; } .md p:last-child { margin-bottom: 0; }
+.md h3, .md h4, .md h5, .md h6 { margin: 0.9em 0 0.4em; font-weight: 600; }
+.md ul, .md ol { padding-left: 1.3em; margin: 0.4em 0 0.7em; }
+.md pre { background: var(--inp); border: 1px solid var(--brd); border-radius: 10px; padding: 10px 12px; overflow: auto; margin: 0.6em 0; }
+.md code { font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+.md :not(pre) > code { background: var(--hov); padding: 1px 5px; border-radius: 5px; }
+.md table { border-collapse: collapse; margin: 0.6em 0; font-size: 13.5px; }
+.md th, .md td { border: 1px solid var(--brd); padding: 6px 10px; text-align: left; }
+.md hr { border: none; border-top: 1px solid var(--brd); margin: 1em 0; }
+.status { color: var(--sub); font-size: 13.5px; display: flex; align-items: center; gap: 8px; padding: 4px 2px; }
+.pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--sub); display: inline-block; animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+.u-files { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chip small { color: var(--sub); } .chip.bad { border-color: #8a4a44; }
+
+.art-card { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 420px; text-align: left; margin: 10px 0; padding: 12px 14px;
+  background: var(--inp); border: 1px solid var(--brd); border-radius: 12px; color: var(--txt); font: inherit; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+.art-card:hover { background: var(--hov); border-color: var(--fbrd); } .art-card.active { border-color: var(--fbrd); background: var(--hov); }
+.art-card.pending { cursor: default; opacity: 0.85; }
+.art-ico { width: 38px; height: 38px; border-radius: 9px; background: var(--hov); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.art-ico svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; color: var(--sub); }
+.art-meta { display: flex; flex-direction: column; min-width: 0; }
+.art-title { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.art-sub { font-size: 12px; color: var(--sub); display: flex; align-items: center; gap: 6px; }
+
+.apanel { width: 0; flex-shrink: 0; overflow: hidden; background: var(--sb); border-left: 1px solid transparent; display: flex; flex-direction: column; height: 100vh;
+  transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease; }
+body.ap-open .apanel { width: min(620px, 48vw); border-left-color: var(--brd); }
+.apanel-inner { width: min(620px, 48vw); display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.ap-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--brd); flex-wrap: wrap; }
+.ap-title { display: flex; align-items: baseline; gap: 10px; flex: 1; min-width: 140px; overflow: hidden; }
+.ap-title #apName { font-weight: 500; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ap-type { font-size: 11.5px; color: var(--sub); border: 1px solid var(--brd); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.ap-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.ap-btn { padding: 6px 11px; border: 1px solid var(--brd); background: transparent; color: var(--txt); border-radius: 8px; font: inherit; font-size: 12.5px; cursor: pointer; }
+.ap-btn:hover { background: var(--hov); } .ap-btn:disabled { opacity: 0.55; cursor: wait; }
+.ap-close { width: 30px; height: 30px; border: none; background: transparent; color: var(--sub); font-size: 22px; line-height: 1; border-radius: 8px; cursor: pointer; }
+.ap-close:hover { background: var(--hov); color: var(--txt); }
+.ap-tabs { display: flex; gap: 4px; padding: 0 14px; border-bottom: 1px solid var(--brd); }
+.ap-tab { padding: 8px 12px; font: inherit; font-size: 13px; color: var(--sub); border: none; background: none; border-bottom: 2px solid transparent; cursor: pointer; }
+.ap-tab.on { color: var(--txt); border-bottom-color: var(--txt); }
+.ap-body { flex: 1; min-height: 0; overflow: auto; padding: 16px 18px; } .ap-body.flush { padding: 0; }
+.ap-body iframe { width: 100%; height: 100%; border: 0; background: #fff; display: block; }
+.codeview { margin: 0; font-family: ui-monospace, Consolas, monospace; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.docview { font-size: 15px; line-height: 1.65; }
+.slide-stage { aspect-ratio: 16 / 9; background: var(--inp); border: 1px solid var(--brd); border-radius: 12px; padding: 5% 6%; display: flex; flex-direction: column; overflow: auto; }
+.slide-stage h2 { font-family: 'Lora', Georgia, serif; font-weight: 500; font-size: clamp(18px, 2.4vw, 30px); margin: 0 0 0.6em; }
+.slide-stage ul { padding-left: 1.2em; font-size: clamp(13px, 1.5vw, 19px); line-height: 1.55; } .slide-stage li { margin-bottom: 0.4em; }
+.slide-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 12px; color: var(--sub); font-size: 13px; }
+.slide-notes { margin-top: 10px; color: var(--sub); font-size: 13px; font-style: italic; }
+
+.art-open { position: fixed; top: 14px; right: 16px; z-index: 90; width: 38px; height: 34px; border-radius: 9px; border: 1px solid var(--brd); background: var(--inp); color: var(--sub);
+  display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background 0.15s, color 0.15s; }
+.art-open:hover { background: var(--hov); color: var(--txt); } .art-open[hidden] { display: none; }
+.art-open svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.art-open[data-count]:not([data-count=""])::after { content: attr(data-count); position: absolute; top: -6px; right: -6px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px;
+  background: var(--sbg); color: var(--scol); font-size: 10px; display: flex; align-items: center; justify-content: center; }
+.conn { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); font-size: 11.5px; color: var(--sub); display: flex; align-items: center; gap: 6px; z-index: 80; pointer-events: none; }
+.conn .dot { width: 6px; height: 6px; border-radius: 50%; background: #a08c4a; }
+.conn[data-state="ok"] .dot { background: #5f9a6b; } .conn[data-state="down"] .dot, .conn[data-state="off"] .dot, .conn[data-state="none"] .dot { background: #a0594f; }
+@media (max-width: 900px) {
+  .apanel { position: fixed; inset: 0; width: 100%; z-index: 120; transform: translateX(100%); transition: transform 0.25s ease; border-left: none; }
+  body.ap-open .apanel { width: 100%; transform: none; } .apanel-inner { width: 100%; }
+  .conn { display: none; }
+  .ap-title { order: 1; } .ap-close { order: 2; } .ap-actions { order: 3; width: 100%; }
+}
+
 </style>
 </head>
 <body>
@@ -570,12 +641,12 @@ const G = {
   23: ["На исходе суток рождаются самые точные идеи.", "Звездный час для тех, кто увлечен своим делом.", "Тихий привет в завершении дня — я готов помочь!"]
 };
 
-const setG = () => {
+window.setG = () => {
   const h = new Date().getHours();
   const a = G[h] || G[12];
   document.getElementById('greetTxt').textContent = a[Math.floor(Math.random() * a.length)];
 };
-setG();
+window.setG();
 
 // Переключатель темы
 const thmBtn = document.getElementById('thmBtn');
@@ -680,117 +751,23 @@ window.addEventListener('mouseup', () => {
   main.classList.remove('no-trans');
 });
 
-// Прикрепление файлов и кнопка "^"
-const inp = document.getElementById('inp');
-const sndBtn = document.getElementById('sndBtn');
-const attBtn = document.getElementById('attBtn');
-const fInp = document.getElementById('fInp');
-const filesBox = document.getElementById('filesBox');
-let files = [];
-
-const updBtn = () => sndBtn.classList.toggle('vis', inp.value.length > 0 || files.length > 0);
-attBtn.onclick = () => fInp.click();
-fInp.onchange = e => {
-  files = files.concat(Array.from(e.target.files));
-  renderF();
-  updBtn();
-  fInp.value = '';
-};
-
-function renderF() {
-  filesBox.innerHTML = '';
-  filesBox.classList.toggle('show', files.length > 0);
-  files.forEach((f, i) => {
-    const d = document.createElement('div');
-    d.className = 'chip';
-    d.innerHTML = `<span>${f.name}</span><button type="button">&times;</button>`;
-    d.querySelector('button').onclick = () => {
-      files.splice(i, 1);
-      renderF();
-      updBtn();
-    };
-    filesBox.appendChild(d);
-  });
-}
-
-// Посимвольная печать ответа
-const msgs = document.getElementById('msgs');
-const greetBox = document.getElementById('greetBox');
-let activeTypeTimer = null;
-
-function streamAiMessage(text) {
-  const a = document.createElement('div');
-  a.className = 'msg ai';
-  msgs.appendChild(a);
-
-  let idx = 0;
-  if (activeTypeTimer) clearInterval(activeTypeTimer);
-
-  activeTypeTimer = setInterval(() => {
-    if (idx < text.length) {
-      const span = document.createElement('span');
-      span.className = 'char-fade';
-      span.textContent = text[idx];
-      a.appendChild(span);
-      idx++;
-      msgs.scrollTop = msgs.scrollHeight;
-    } else {
-      clearInterval(activeTypeTimer);
-      activeTypeTimer = null;
-    }
-  }, 16);
-}
-
-inp.oninput = function() {
-  this.style.height = 'auto';
-  this.style.height = this.scrollHeight + 'px';
-  updBtn();
-};
-
-function send() {
-  const t = inp.value;
-  if (!t.trim() && !files.length) return;
-
-  greetBox.style.display = 'none';
-  msgs.classList.add('active');
-  main.classList.add('started');
-
-  const u = document.createElement('div');
-  u.className = 'msg user';
-  u.textContent = t.trim() + (files.length ? `
-[Файлы: ${files.map(f => f.name).join(', ')}]` : '');
-  msgs.appendChild(u);
-
-  streamAiMessage('Интерфейс готов к работе. Подключите API-ключ для запуска агентов.');
-
-  inp.value = '';
-  inp.style.height = 'auto';
-  files = [];
-  renderF();
-  updBtn();
-}
-
-sndBtn.onclick = send;
-inp.onkeydown = e => {
-  if (e.key === 'Enter' && !e.shiftKey) {
-    e.preventDefault();
-    send();
-  }
-};
-
-document.getElementById('newBtn').onclick = () => {
-  if (activeTypeTimer) clearInterval(activeTypeTimer);
-  msgs.innerHTML = '';
-  msgs.classList.remove('active');
-  main.classList.remove('started');
-  greetBox.style.display = 'flex';
-  inp.value = '';
-  inp.style.height = 'auto';
-  files = [];
-  renderF();
-  updBtn();
-  setG();
-};
 </script>
+
+<aside class="apanel" id="apanel" aria-hidden="true">
+  <div class="apanel-inner">
+    <div class="ap-head">
+      <div class="ap-title"><span class="ap-type" id="apType"></span><span id="apName"></span></div>
+      <div class="ap-actions" id="apActions"></div>
+      <button class="ap-close" id="apClose" type="button" title="Закрыть (Esc)">&times;</button>
+    </div>
+    <div class="ap-tabs" id="apTabs"></div>
+    <div class="ap-body" id="apBody"></div>
+  </div>
+</aside>
+<button class="art-open" id="artOpen" type="button" title="Открыть артефакт" hidden>
+  <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="15" y1="4" x2="15" y2="20"/></svg>
+</button>
+<div class="conn" id="conn" data-state="none"><span class="dot"></span><span id="connTxt">подключение…</span></div>
+<script type="module" src="app.js"></script>
 </body>
 </html>
