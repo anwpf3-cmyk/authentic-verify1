@@ -35,12 +35,61 @@ def pip(*args):
 print("1/5  Скачиваю модель с Hugging Face (≈4,5 ГБ, 1–3 минуты)...")
 model_path = hf_hub_download(repo_id=REPO_ID, filename=FILENAME, token=HF_TOKEN)
 
-print("2/5  Устанавливаю движок (llama-cpp-python с поддержкой видеокарты)...")
-if pip("llama-cpp-python[server]", "--extra-index-url", "https://abetlen.github.io/llama-cpp-python/whl/cu124") != 0:
-    print("     готовая сборка не подошла, собираю из исходников (10–20 минут)...")
-    env = dict(os.environ, CMAKE_ARGS="-DGGML_CUDA=on", FORCE_CMAKE="1")
-    if subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-cache-dir", "llama-cpp-python[server]"], env=env).returncode != 0:
-        raise SystemExit("Не удалось установить llama-cpp-python. Пришлите последние строки вывода выше.")
+print("2/5  Подбираю и проверяю движок (llama-cpp-python). Это самый капризный этап: до 10 минут...")
+import glob, site
+
+def nvidia_lib_dirs():
+    """Папки с библиотеками CUDA: из pip-пакетов nvidia-* и системные."""
+    dirs = []
+    for sp in set(site.getsitepackages() + [site.getusersitepackages()]):
+        dirs += glob.glob(os.path.join(sp, "nvidia", "*", "lib"))
+    dirs += [d for d in ("/usr/local/cuda/lib64", "/usr/local/nvidia/lib64", "/usr/lib/x86_64-linux-gnu") if os.path.isdir(d)]
+    return dirs
+
+def make_env():
+    env = dict(os.environ)
+    env["LD_LIBRARY_PATH"] = ":".join(nvidia_lib_dirs() + [env.get("LD_LIBRARY_PATH", "")])
+    return env
+
+subprocess.run(["nvidia-smi", "--query-gpu=name,driver_version", "--format=csv,noheader"])
+# зависимости сервера ставим отдельно, а сам движок — только из готовых сборок (--only-binary), чтобы не собирать 20 минут
+pip("uvicorn", "fastapi", "pydantic-settings", "sse-starlette", "starlette-context", "pyyaml", "diskcache", "numpy", "jinja2", "typing-extensions")
+
+# Kaggle сейчас на CUDA 13 -> сначала сборка cu130; старые cu12 берут недостающие библиотеки CUDA 12 из pip.
+CANDIDATES = [
+    ("cu130", "https://abetlen.github.io/llama-cpp-python/whl/cu130", []),
+    ("cu125", "https://abetlen.github.io/llama-cpp-python/whl/cu125", ["nvidia-cuda-runtime-cu12", "nvidia-cublas-cu12"]),
+    ("cu124", "https://abetlen.github.io/llama-cpp-python/whl/cu124", ["nvidia-cuda-runtime-cu12", "nvidia-cublas-cu12"]),
+]
+CHECK_CODE = f"""
+from llama_cpp import Llama
+llm = Llama(model_path={model_path!r}, n_gpu_layers=-1, n_ctx=512, verbose=False)
+out = llm.create_chat_completion(messages=[{{"role": "user", "content": "Привет!"}}], max_tokens=8)
+print("ENGINE_OK", repr(out["choices"][0]["message"]["content"][:40]))
+"""
+
+def engine_ok():
+    """Настоящая проверка: импорт + загрузка вашей модели в видеокарту + одно слово. Ловит и CUDA, и «неизвестную архитектуру»."""
+    try:
+        r = subprocess.run([sys.executable, "-c", CHECK_CODE], env=make_env(), capture_output=True, text=True, timeout=900)
+    except subprocess.TimeoutExpired:
+        print("     ✗ проверка зависла (>15 мин)"); return False
+    if "ENGINE_OK" in r.stdout:
+        print("     ✓ движок работает:", r.stdout.strip().splitlines()[-1]); return True
+    err = [l for l in (r.stderr + "\n" + r.stdout).splitlines() if l.strip()]
+    print("     ✗ не подошёл. Последние строки ошибки:"); print("       " + "\n       ".join(err[-5:])[:900])
+    return False
+
+engine = None
+for name, index, extra in CANDIDATES:
+    print(f"     пробую сборку {name}...")
+    if extra: pip(*extra)
+    if pip("--no-deps", "--force-reinstall", "--no-cache-dir", "--only-binary=llama-cpp-python", "llama-cpp-python", "--extra-index-url", index) != 0:
+        print("     ✗ такой сборки нет / не установилась"); continue
+    if engine_ok(): engine = name; break
+if not engine:
+    raise SystemExit("Ни одна готовая сборка движка не подошла. Пришлите мне ВЕСЬ вывод этого шага (строки с «✗»): подберу другой путь.")
+print(f"     выбрана сборка {engine}")
 pip("pycloudflared")
 
 print("3/5  Запускаю модель в видеокарте...")
@@ -48,7 +97,7 @@ log_path = "server.log"
 server = subprocess.Popen(
     [sys.executable, "-m", "llama_cpp.server", "--model", model_path, "--model_alias", "xenon",
      "--n_gpu_layers", "-1", "--n_ctx", str(N_CTX), "--host", "127.0.0.1", "--port", str(PORT)],
-    stdout=open(log_path, "w"), stderr=subprocess.STDOUT)
+    stdout=open(log_path, "w"), stderr=subprocess.STDOUT, env=make_env())
 t0 = time.time()
 while True:                                                        # ждём готовности, а не «спим 15 секунд»
     if server.poll() is not None:
