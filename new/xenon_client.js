@@ -173,9 +173,12 @@ export async function ask({ baseUrl, history = [], userContent, userText, hasFil
     const raw = await chat({ baseUrl, messages, sampling, signal, sendTemplateKwargs, onDelta: onPartial });
     // Сервер мог ответить БЕЗ размышлений (другой шаблон в GGUF): короткий нормальный текст принимаем как есть.
     // Оборванное размышление (упёрлось в лимит токенов) от такого ответа отличается длиной и тем, что начинается как рассуждение.
-    const direct = !raw.includes("<think>") && !raw.includes("</think>") && raw.trim().length > 0 && raw.length < 6000 && !BROKEN_RE.test(raw);
+    const direct = !raw.includes("<think>") && !raw.includes("</think>") && raw.trim().length > 0 && raw.length < 40000 && !BROKEN_RE.test(raw);   // v3: артефакты (страницы, документы) длиннее 6000 символов
     if (!direct && isBroken(raw)) continue;
     const ans = direct ? raw.trim() : splitThink(raw).answer;
+    // v3: иероглифы в ответе на русский/английский вопрос — перегенерируем (до retries раз)
+    const CJK_RE = /[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/;
+    if (CJK_RE.test(ans) && !CJK_RE.test(userText)) continue;
     if (!allowed && /<artifact\s/.test(ans) && !strippedOnce) { strippedOnce = true; continue; }   // артефакт без запроса: пробуем ещё раз
     const gated = gateArtifacts(ans, allowed, userText);
     return { answer: guardModelOutput(normalizeOrg(gated.answer), userText), guarded: false, attempts: attempt + 1, stripped: gated.stripped };
