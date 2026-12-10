@@ -1,7 +1,6 @@
-// config.js — единственное место, которое нужно поправить под себя.
 export const CONFIG = {
-  gistId: "c37340f36d1436d0910963fafe12e98f",              // ID вашего Gist с файлом api_url.json (ноутбук Kaggle обновляет в нём адрес сервера)
+  gistId: "c173409f3bd1c6d001063fefa12e00f",
   gistFile: "api_url.json",
-  apiOverride: "",         // для проверок: можно указать адрес сервера вручную (или добавить в адрес сайта ?api=https://...)
-  vision: false,           // просмотр изображений: true только если сервер модели поддерживает картинки
+  apiOverride: "https://xenon-backend-production.up.railway.app",
+  vision: false,
 };
