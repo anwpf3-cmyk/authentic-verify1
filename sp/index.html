@@ -336,7 +336,7 @@
     <!-- Режим создания (Холст для рисования) -->
     <div id="draw-container" class="hidden">
       <div class="bitik-wrapper">
-        <canvas id="draw-canvas" width="380" height="380"></canvas>
+        <canvas id="draw-canvas" width="380" height="800"></canvas>
         <div class="bitik-hover-zone">
           <div class="bitik-overlay">
             <span id="live-time">Время создания: --.--.--. --:--:--</span>
@@ -440,10 +440,9 @@
     return c.toDataURL('image/png');
   }
 
-  let localDb = JSON.parse(localStorage.getItem('spektr_demo_db')) || [
-    { id: 1, lat: '1', lon: '1', time: '13.12.26. 12:00:00', hidden: false, pass: '', img: makeDemoImg(1) },
-    { id: 2, lat: '1', lon: '1.001', time: '13.12.26. 12:15:30', hidden: false, pass: '', img: makeDemoImg(2) }
-  ];
+  // Изначально база пуста, пока первый битик не пройдёт модерацию
+  let localDb = JSON.parse(localStorage.getItem('spektr_demo_db')) || [];
+
 
   // Состояние интерфейса
   let currentMode = 'home';
@@ -535,15 +534,22 @@
       return;
     }
 
-    const visible = localDb.filter((b) => !b.hidden);
-    if (!visible.length) return;
-    let pick = visible[Math.floor(Math.random() * visible.length)];
-    if (visible.length > 1 && currentBitik && pick.id === currentBitik.id) {
-      const others = visible.filter((b) => b.id !== currentBitik.id);
-      pick = others[Math.floor(Math.random() * others.length)];
+    const visible = localDb.filter((b) => !b.hidden && b.status === 'approved');
+    if (!visible.length) {
+      viewContainer.classList.add('hidden');
+      let emptyMsg = document.getElementById('empty-spectrum-msg');
+      if (!emptyMsg) {
+        emptyMsg = document.createElement('div');
+        emptyMsg.id = 'empty-spectrum-msg';
+        emptyMsg.className = 'hint';
+        emptyMsg.textContent = 'В СПЕКТРе пока нет ни одного одобренного битика';
+        document.getElementById('left-pane').appendChild(emptyMsg);
+      }
+      emptyMsg.classList.remove('hidden');
+      return;
     }
-    displayBitik(pick, true);
-  }
+    const oldMsg = document.getElementById('empty-spectrum-msg');
+    if (oldMsg) oldMsg.classList.add('hidden');
 
   document.getElementById('btn-random').addEventListener('click', () => {
     currentMode = 'random';
@@ -773,13 +779,16 @@
       const coords = calcCoordsByIndex(localDb.length);
       localDb.push({
         id: localDb.length + 1,
+        slot: localDb.length,
         lat: coords.lat,
         lon: coords.lon,
         time: frozenTime,
         hidden: isHidden,
         pass: password,
+        status: 'approved',
         img: imageBase64
       });
+
       localStorage.setItem('spektr_demo_db', JSON.stringify(localDb));
     }
 
