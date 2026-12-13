@@ -417,7 +417,7 @@
   // КОНФИГУРАЦИЯ API (вставьте сюда адрес вашего сервиса на Railway позже)
   // Пример: const API_URL = "https://railway.app";
   // =========================================================================
-  const API_URL = "";
+  const API_URL = "https://spektr-production-0cbbbe54.up.railway.app";
 
   // Демо-база в localStorage (работает, пока API_URL пустой)
   function makeDemoImg(type) {
@@ -519,12 +519,25 @@
   }
 
   // --- РЕЖИМ 1: СЛУЧАЙНЫЙ БИТИК ---
-  async function loadRandomBitik() {
     if (API_URL) {
       try {
         const excludeParam = currentBitik ? `?exclude_id=${currentBitik.id}` : '';
         const res = await fetch(`${API_URL}/api/bitiks/random${excludeParam}`);
+        if (res.status === 404) {
+          viewContainer.classList.add('hidden');
+          let emptyMsg = document.getElementById('empty-spectrum-msg');
+          if (!emptyMsg) {
+            emptyMsg = document.createElement('div');
+            emptyMsg.id = 'empty-spectrum-msg';
+            emptyMsg.className = 'hint';
+            emptyMsg.textContent = 'В СПЕКТРе пока нет ни одного одобренного битика';
+            document.getElementById('left-pane').appendChild(emptyMsg);
+          }
+          emptyMsg.classList.remove('hidden');
+          return;
+        }
         if (res.ok) {
+          document.getElementById('empty-spectrum-msg')?.classList.add('hidden');
           const data = await res.json();
           displayBitik(data, true);
         }
@@ -533,6 +546,7 @@
       }
       return;
     }
+
 
     const visible = localDb.filter((b) => !b.hidden && b.status === 'approved');
     if (!visible.length) {
