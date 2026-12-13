@@ -44,7 +44,6 @@
     height: 100%;
   }
 
-  /* Левая половина экрана */
   #left-pane {
     width: 0;
     opacity: 0;
@@ -64,7 +63,6 @@
     border-right-color: var(--border);
   }
 
-  /* Правая половина экрана */
   #right-pane {
     width: 100%;
     height: 100%;
@@ -81,7 +79,6 @@
     width: 50%;
   }
 
-  /* Заголовок и описание */
   .title {
     font-size: 3rem;
     letter-spacing: 0.45em;
@@ -100,7 +97,6 @@
     font-size: 0.92rem;
   }
 
-  /* Кнопки */
   .btn-group {
     display: flex;
     gap: 14px;
@@ -123,7 +119,6 @@
     background: rgba(128, 128, 128, 0.12);
   }
 
-  /* Поля ввода */
   label {
     font-size: 0.85rem;
     opacity: 0.85;
@@ -148,7 +143,6 @@
     border-color: var(--fg);
   }
 
-  /* Квадрат Битика (крупный, почти во всю левую область) */
   .bitik-wrapper {
     position: relative;
     width: min(44vw, 82vh);
@@ -178,7 +172,6 @@
     touch-action: none;
   }
 
-  /* Нижняя выезжающая плашка при наведении на низ битика */
   .bitik-hover-zone {
     position: absolute;
     bottom: 0;
@@ -199,7 +192,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    font-size: 0.7rem;
+    font-size: 0.72rem;
     opacity: 0;
     transition: opacity 0.25s ease;
     pointer-events: none;
@@ -209,7 +202,6 @@
     opacity: 1;
   }
 
-  /* Системные тексты */
   .error-text {
     color: #ff4d4d;
     font-size: 0.84rem;
@@ -219,13 +211,12 @@
   }
 
   .hint {
-    font-size: 0.75rem;
-    opacity: 0.5;
+    font-size: 0.78rem;
+    opacity: 0.55;
     margin-top: 14px;
     text-align: center;
   }
 
-  /* Настройки создания битика */
   .settings-box {
     width: 100%;
     max-width: 360px;
@@ -255,7 +246,6 @@
     gap: 12px;
   }
 
-  /* Переключатель темы (левый нижний угол) */
   #theme-toggle {
     position: fixed;
     bottom: 24px;
@@ -265,7 +255,6 @@
     font-size: 0.8rem;
   }
 
-  /* Модальное окно после отправки */
   #modal {
     position: fixed;
     inset: 0;
@@ -314,9 +303,7 @@
 <button id="theme-toggle">Светлая тема</button>
 
 <div id="app">
-  <!-- ЛЕВАЯ ОБЛАСТЬ -->
   <div id="left-pane">
-    <!-- Режим просмотра (Случайный или Найденный битик) -->
     <div id="view-container" class="hidden">
       <div class="bitik-wrapper">
         <img id="view-img" class="bitik-img" src="" alt="Битик">
@@ -333,10 +320,9 @@
       </div>
     </div>
 
-    <!-- Режим создания (Холст для рисования) -->
     <div id="draw-container" class="hidden">
       <div class="bitik-wrapper">
-        <canvas id="draw-canvas" width="380" height="800"></canvas>
+        <canvas id="draw-canvas" width="800" height="800"></canvas>
         <div class="bitik-hover-zone">
           <div class="bitik-overlay">
             <span id="live-time">Время создания: --.--.--. --:--:--</span>
@@ -347,7 +333,6 @@
       <div class="hint">Рисуйте линию внутри квадрата</div>
     </div>
 
-    <!-- Режим поиска (Поля ввода координат) -->
     <div id="search-inputs-container" class="hidden" style="width: 300px; max-width: 85%;">
       <label for="input-lat">Высота</label>
       <input type="text" id="input-lat" placeholder="1" autocomplete="off">
@@ -365,11 +350,11 @@
 
       <div id="search-error" class="error-text"></div>
     </div>
+
+    <div id="empty-spectrum-msg" class="hint hidden">В СПЕКТРе пока нет ни одного одобренного битика</div>
   </div>
 
-  <!-- ПРАВАЯ ОБЛАСТЬ -->
   <div id="right-pane">
-    <!-- Главный блок (Стартовый экран / Меню навигации) -->
     <div id="menu-view" style="display: flex; flex-direction: column; align-items: center;">
       <h1 class="title">СПЕКТР</h1>
       <p class="subtitle">
@@ -382,7 +367,6 @@
       </div>
     </div>
 
-    <!-- Настройки при создании битика -->
     <div id="create-settings-view" class="settings-box hidden">
       <h2 style="font-weight: normal; font-size: 1.25rem;">Настройки битика</h2>
 
@@ -405,46 +389,14 @@
   </div>
 </div>
 
-<!-- Модальное окно подтверждения -->
 <div id="modal">
   <div class="modal-card">
     <p>Битик отправлен на проверку, возможно в скором времени он пополнит собой СПЕКТР.</p>
   </div>
 </div>
-
 <script>
-  // =========================================================================
-  // КОНФИГУРАЦИЯ API (вставьте сюда адрес вашего сервиса на Railway позже)
-  // Пример: const API_URL = "https://railway.app";
-  // =========================================================================
   const API_URL = "https://spektr-production-0cbbbe54.up.railway.app";
 
-  // Демо-база в localStorage (работает, пока API_URL пустой)
-  function makeDemoImg(type) {
-    const c = document.createElement('canvas');
-    c.width = 380;
-    c.height = 380;
-    const g = c.getContext('2d');
-    g.strokeStyle = '#ffffff';
-    g.lineWidth = 3;
-    g.beginPath();
-    if (type === 1) {
-      g.arc(190, 190, 75, 0, Math.PI * 2);
-    } else {
-      g.moveTo(100, 270);
-      g.lineTo(190, 100);
-      g.lineTo(280, 270);
-      g.closePath();
-    }
-    g.stroke();
-    return c.toDataURL('image/png');
-  }
-
-  // Изначально база пуста, пока первый битик не пройдёт модерацию
-  let localDb = JSON.parse(localStorage.getItem('spektr_demo_db')) || [];
-
-
-  // Состояние интерфейса
   let currentMode = 'home';
   let currentBitik = null;
   let pendingLockedBitik = null;
@@ -457,8 +409,8 @@
   const searchInputsContainer = document.getElementById('search-inputs-container');
   const menuView = document.getElementById('menu-view');
   const createSettingsView = document.getElementById('create-settings-view');
+  const emptyMsg = document.getElementById('empty-spectrum-msg');
 
-  // Переключение темы (Тёмная / Светлая)
   const themeToggle = document.getElementById('theme-toggle');
   themeToggle.addEventListener('click', () => {
     document.body.classList.toggle('light-theme');
@@ -467,7 +419,6 @@
       : 'Светлая тема';
   });
 
-  // Формат времени: дд.мм.гг. часы:минуты:секунды
   function formatNow() {
     const d = new Date();
     const pad = (n) => String(n).padStart(2, '0');
@@ -477,16 +428,7 @@
     const hours = pad(d.getHours());
     const mins = pad(d.getMinutes());
     const secs = pad(d.getSeconds());
-    return `${day}.${month}.${year}. ${hours}:${mins}:${secs}`;
-  }
-
-  // Последовательный расчёт координат (1 -> 1.001 ... 1.999 -> следующая высота)
-  function calcCoordsByIndex(index) {
-    const latStep = Math.floor(index / 1000);
-    const lonStep = index % 1000;
-    const lat = latStep === 0 ? '1' : (1 + latStep * 0.001).toFixed(3);
-    const lon = lonStep === 0 ? '1' : (1 + lonStep * 0.001).toFixed(3);
-    return { lat, lon };
+    return day + '.' + month + '.' + year + '. ' + hours + ':' + mins + ':' + secs;
   }
 
   function resetPanels() {
@@ -495,6 +437,7 @@
     drawContainer.classList.add('hidden');
     searchInputsContainer.classList.add('hidden');
     createSettingsView.classList.add('hidden');
+    emptyMsg.classList.add('hidden');
     menuView.classList.remove('hidden');
     document.getElementById('research-wrap').classList.add('hidden');
     document.getElementById('search-error').textContent = '';
@@ -510,60 +453,33 @@
 
   function displayBitik(bitik, isRandomMode) {
     currentBitik = bitik;
+    emptyMsg.classList.add('hidden');
     document.getElementById('view-img').src = bitik.img;
-    document.getElementById('view-time').textContent = `Время создания: ${bitik.time}`;
-    document.getElementById('view-coords').textContent = `Координаты битика Высота: ${bitik.lat} Широта: ${bitik.lon}`;
+    document.getElementById('view-time').textContent = 'Время создания: ' + bitik.time;
+    document.getElementById('view-coords').textContent = 'Координаты битика Высота: ' + bitik.lat + ' Широта: ' + bitik.lon;
     document.getElementById('nav-hint').style.display = isRandomMode ? 'block' : 'none';
     document.getElementById('research-wrap').classList.toggle('hidden', isRandomMode);
     viewContainer.classList.remove('hidden');
   }
 
-  // --- РЕЖИМ 1: СЛУЧАЙНЫЙ БИТИК ---
-    if (API_URL) {
-      try {
-        const excludeParam = currentBitik ? `?exclude_id=${currentBitik.id}` : '';
-        const res = await fetch(`${API_URL}/api/bitiks/random${excludeParam}`);
-        if (res.status === 404) {
-          viewContainer.classList.add('hidden');
-          let emptyMsg = document.getElementById('empty-spectrum-msg');
-          if (!emptyMsg) {
-            emptyMsg = document.createElement('div');
-            emptyMsg.id = 'empty-spectrum-msg';
-            emptyMsg.className = 'hint';
-            emptyMsg.textContent = 'В СПЕКТРе пока нет ни одного одобренного битика';
-            document.getElementById('left-pane').appendChild(emptyMsg);
-          }
-          emptyMsg.classList.remove('hidden');
-          return;
-        }
-        if (res.ok) {
-          document.getElementById('empty-spectrum-msg')?.classList.add('hidden');
-          const data = await res.json();
-          displayBitik(data, true);
-        }
-      } catch (e) {
-        console.error('Ошибка загрузки случайного битика:', e);
+  async function loadRandomBitik() {
+    try {
+      const excludeParam = currentBitik ? '?exclude_id=' + currentBitik.id : '';
+      const res = await fetch(API_URL + '/api/bitiks/random' + excludeParam);
+      if (res.status === 404) {
+        viewContainer.classList.add('hidden');
+        emptyMsg.classList.remove('hidden');
+        return;
       }
-      return;
-    }
-
-
-    const visible = localDb.filter((b) => !b.hidden && b.status === 'approved');
-    if (!visible.length) {
-      viewContainer.classList.add('hidden');
-      let emptyMsg = document.getElementById('empty-spectrum-msg');
-      if (!emptyMsg) {
-        emptyMsg = document.createElement('div');
-        emptyMsg.id = 'empty-spectrum-msg';
-        emptyMsg.className = 'hint';
-        emptyMsg.textContent = 'В СПЕКТРе пока нет ни одного одобренного битика';
-        document.getElementById('left-pane').appendChild(emptyMsg);
+      if (res.ok) {
+        const data = await res.json();
+        displayBitik(data, true);
       }
+    } catch (e) {
+      emptyMsg.textContent = 'Ошибка соединения с сервером';
       emptyMsg.classList.remove('hidden');
-      return;
     }
-    const oldMsg = document.getElementById('empty-spectrum-msg');
-    if (oldMsg) oldMsg.classList.add('hidden');
+  }
 
   document.getElementById('btn-random').addEventListener('click', () => {
     currentMode = 'random';
@@ -579,7 +495,6 @@
     }
   });
 
-  // --- РЕЖИМ 2: НАЙТИ БИТИК ---
   document.getElementById('btn-find').addEventListener('click', () => {
     currentMode = 'find';
     resetPanels();
@@ -611,41 +526,24 @@
       return;
     }
 
-    if (API_URL) {
-      try {
-        const res = await fetch(`${API_URL}/api/bitiks/find?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`);
-        if (res.status === 404) {
-          errEl.textContent = 'сейчас не существует битика координаты которого вы ввели';
-          return;
-        }
-        const data = await res.json();
-        if (data.requires_password) {
-          pendingLockedBitik = { lat, lon };
-          passPrompt.classList.remove('hidden');
-          document.getElementById('input-unlock-pass').value = '';
-        } else {
-          searchInputsContainer.classList.add('hidden');
-          displayBitik(data, false);
-        }
-      } catch (e) {
-        errEl.textContent = 'Ошибка соединения с сервером';
+    try {
+      const url = API_URL + '/api/bitiks/find?lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lon);
+      const res = await fetch(url);
+      if (res.status === 404) {
+        errEl.textContent = 'сейчас не существует битика координаты которого вы ввели';
+        return;
       }
-      return;
-    }
-
-    const found = localDb.find((b) => b.lat === lat && b.lon === lon);
-    if (!found) {
-      errEl.textContent = 'сейчас не существует битика координаты которого вы ввели';
-      return;
-    }
-
-    if (found.hidden) {
-      pendingLockedBitik = found;
-      passPrompt.classList.remove('hidden');
-      document.getElementById('input-unlock-pass').value = '';
-    } else {
-      searchInputsContainer.classList.add('hidden');
-      displayBitik(found, false);
+      const data = await res.json();
+      if (data.requires_password) {
+        pendingLockedBitik = { lat: lat, lon: lon };
+        passPrompt.classList.remove('hidden');
+        document.getElementById('input-unlock-pass').value = '';
+      } else {
+        searchInputsContainer.classList.add('hidden');
+        displayBitik(data, false);
+      }
+    } catch (e) {
+      errEl.textContent = 'Ошибка соединения с сервером';
     }
   });
 
@@ -654,35 +552,30 @@
     const errEl = document.getElementById('search-error');
     errEl.textContent = '';
 
-    if (API_URL && pendingLockedBitik) {
-      try {
-        const res = await fetch(`${API_URL}/api/bitiks/unlock`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ lat: pendingLockedBitik.lat, lon: pendingLockedBitik.lon, password: pass })
-        });
-        if (!res.ok) {
-          errEl.textContent = 'Неверный пароль';
-          return;
-        }
-        const data = await res.json();
-        searchInputsContainer.classList.add('hidden');
-        displayBitik(data, false);
-      } catch (e) {
-        errEl.textContent = 'Ошибка соединения с сервером';
-      }
-      return;
-    }
+    if (!pendingLockedBitik) return;
 
-    if (pendingLockedBitik && pass === pendingLockedBitik.pass) {
+    try {
+      const res = await fetch(API_URL + '/api/bitiks/unlock', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          lat: pendingLockedBitik.lat,
+          lon: pendingLockedBitik.lon,
+          password: pass
+        })
+      });
+      if (!res.ok) {
+        errEl.textContent = 'Неверный пароль';
+        return;
+      }
+      const data = await res.json();
       searchInputsContainer.classList.add('hidden');
-      displayBitik(pendingLockedBitik, false);
-    } else {
-      errEl.textContent = 'Неверный пароль';
+      displayBitik(data, false);
+    } catch (e) {
+      errEl.textContent = 'Ошибка соединения с сервером';
     }
   });
 
-  // --- РЕЖИМ 3: СОЗДАТЬ БИТИК И РИСОВАНИЕ ---
   const canvas = document.getElementById('draw-canvas');
   const ctx = canvas.getContext('2d');
   let isDrawing = false;
@@ -702,7 +595,7 @@
     hasDrawn = true;
     const pos = getPointerPos(e);
     ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 5;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.beginPath();
@@ -769,41 +662,24 @@
     document.getElementById('live-time').textContent = 'Время создания: ' + frozenTime;
     const imageBase64 = canvas.toDataURL('image/png');
 
-    if (API_URL) {
-      try {
-        const res = await fetch(API_URL + '/api/bitiks', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            img: imageBase64,
-            time: frozenTime,
-            hidden: isHidden,
-            password: password
-          })
-        });
-        if (!res.ok) {
-          errEl.textContent = 'Не удалось отправить битик на проверку';
-          return;
-        }
-      } catch (e) {
-        errEl.textContent = 'Ошибка соединения с сервером';
+    try {
+      const res = await fetch(API_URL + '/api/bitiks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          img: imageBase64,
+          time: frozenTime,
+          hidden: isHidden,
+          password: password
+        })
+      });
+      if (!res.ok) {
+        errEl.textContent = 'Не удалось отправить битик на проверку';
         return;
       }
-    } else {
-      const coords = calcCoordsByIndex(localDb.length);
-      localDb.push({
-        id: localDb.length + 1,
-        slot: localDb.length,
-        lat: coords.lat,
-        lon: coords.lon,
-        time: frozenTime,
-        hidden: isHidden,
-        pass: password,
-        status: 'approved',
-        img: imageBase64
-      });
-
-      localStorage.setItem('spektr_demo_db', JSON.stringify(localDb));
+    } catch (e) {
+      errEl.textContent = 'Ошибка соединения с сервером';
+      return;
     }
 
     const modal = document.getElementById('modal');
