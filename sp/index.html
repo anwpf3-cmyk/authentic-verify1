@@ -28,6 +28,7 @@
     margin: 0;
     padding: 0;
     font-family: 'Courier New', Courier, monospace;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
@@ -106,7 +107,6 @@
     justify-content: center;
   }
 
-  /* Кнопки с прозрачной границей */
   button {
     background: transparent;
     color: var(--fg);
@@ -118,10 +118,16 @@
     transition: opacity 0.2s, background-color 0.2s;
   }
 
-  button:hover {
+  button:hover,
+  button:active {
     opacity: 1;
     border-color: transparent;
-    background: rgba(128, 128, 128, 0.1);
+    background: rgba(128, 128, 128, 0.12);
+  }
+
+  button:disabled {
+    opacity: 0.45;
+    cursor: default;
   }
 
   label {
@@ -146,7 +152,6 @@
     border-color: var(--fg);
   }
 
-  /* Поля ввода пароля с полностью прозрачной невидимой рамкой */
   input[type="password"] {
     background: transparent;
     border: 1px solid transparent;
@@ -159,10 +164,6 @@
     margin-bottom: 10px;
   }
 
-  input[type="password"]:focus {
-    border-color: transparent;
-  }
-
   #view-container,
   #draw-container {
     display: flex;
@@ -172,7 +173,6 @@
     width: 100%;
   }
 
-  /* Квадрат Битика (граница сохранена) */
   .bitik-wrapper {
     position: relative;
     width: min(44vw, 80vh);
@@ -204,6 +204,7 @@
   canvas {
     cursor: crosshair;
     pointer-events: auto;
+    touch-action: none;
   }
 
   .bitik-hover-zone {
@@ -278,7 +279,7 @@
   .error-text {
     color: #ff4d4d;
     font-size: 0.84rem;
-    margin-top: 8px;
+    margin-top: 6px;
     min-height: 20px;
     line-height: 1.4;
     text-align: center;
@@ -430,7 +431,6 @@
       margin: 8px 0 4px;
     }
 
-    /* Резервируем место под пароль на мобильном, чтобы холст не прыгал вверх */
     #pass-setup-box {
       height: 44px;
       display: flex;
@@ -464,7 +464,6 @@
       font-size: 0.72rem;
     }
 
-    /* Нижняя панель навигации с прозрачной верхней границей */
     #mobile-nav {
       position: fixed;
       bottom: 0;
@@ -497,7 +496,6 @@
 </style>
 </head>
 <body>
-
 <button id="theme-toggle">Светлая тема</button>
 
 <div id="app">
@@ -528,7 +526,7 @@
 
     <div id="draw-container" class="hidden">
       <div class="bitik-wrapper">
-        <canvas id="draw-canvas" width="800" height="800"></canvas>
+        <canvas id="draw-canvas" width="500" height="500"></canvas>
       </div>
       <div class="canvas-meta-bar">
         <span id="live-time">--.--.--. --:--:-- GMT</span>
@@ -612,6 +610,7 @@
   let currentBitik = null;
   let seenHistory = [];
   let isAnimatingSwipe = false;
+  let isSubmitting = false;
   let pendingLockedCoords = null;
   let currentReserveToken = "";
   let timerInterval = null;
@@ -798,6 +797,7 @@
       isAnimatingSwipe = false;
     }, 260);
   }
+
   function openRandomMode() {
     currentMode = 'random';
     resetPanels();
@@ -821,32 +821,32 @@
     }
   });
 
-  // Свайпы в 4 стороны по квадрату битика (влево, вправо, вверх, вниз)
-  let touchStartX = 0;
-  let touchStartY = 0;
+  // Свайпы в 4 стороны (Pointer + Touch для стабильной работы в Android Chrome)
+  let swipeStartX = 0;
+  let swipeStartY = 0;
   let isSwiping = false;
 
-  viewerBox.addEventListener('pointerdown', (e) => {
+  function onSwipeStart(clientX, clientY) {
     if (currentMode !== 'random' || !lockedOverlay.classList.contains('hidden')) return;
-    touchStartX = e.clientX;
-    touchStartY = e.clientY;
+    swipeStartX = clientX;
+    swipeStartY = clientY;
     isSwiping = true;
     viewerBox.style.transition = 'none';
-  });
+  }
 
-  viewerBox.addEventListener('pointermove', (e) => {
+  function onSwipeMove(clientX, clientY) {
     if (!isSwiping || isAnimatingSwipe) return;
-    const dx = e.clientX - touchStartX;
-    const dy = e.clientY - touchStartY;
+    const dx = clientX - swipeStartX;
+    const dy = clientY - swipeStartY;
     viewerBox.style.transform = 'translate(' + (dx * 0.45) + 'px, ' + (dy * 0.45) + 'px)';
-  });
+  }
 
-  function handleSwipeEnd(e) {
+  function onSwipeEnd(clientX, clientY) {
     if (!isSwiping) return;
     isSwiping = false;
-    const dx = e.clientX - touchStartX;
-    const dy = e.clientY - touchStartY;
-    const threshold = 35;
+    const dx = clientX - swipeStartX;
+    const dy = clientY - swipeStartY;
+    const threshold = 32;
 
     if (Math.abs(dx) < threshold && Math.abs(dy) < threshold) {
       viewerBox.style.transition = 'transform 0.2s ease';
@@ -861,11 +861,34 @@
     }
   }
 
-  viewerBox.addEventListener('pointerup', handleSwipeEnd);
-  viewerBox.addEventListener('pointercancel', () => {
-    isSwiping = false;
-    viewerBox.style.transition = 'transform 0.2s ease';
-    viewerBox.style.transform = 'translate(0, 0)';
+  viewerBox.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 1) {
+      onSwipeStart(e.touches[0].clientX, e.touches[0].clientY);
+    }
+  }, { passive: true });
+
+  viewerBox.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 1) {
+      onSwipeMove(e.touches[0].clientX, e.touches[0].clientY);
+    }
+  }, { passive: true });
+
+  viewerBox.addEventListener('touchend', (e) => {
+    if (e.changedTouches.length > 0) {
+      onSwipeEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+    }
+  });
+
+  viewerBox.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse') onSwipeStart(e.clientX, e.clientY);
+  });
+
+  viewerBox.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse') onSwipeMove(e.clientX, e.clientY);
+  });
+
+  viewerBox.addEventListener('pointerup', (e) => {
+    if (e.pointerType === 'mouse') onSwipeEnd(e.clientX, e.clientY);
   });
 
   // --- ПОИСК БИТИКА ---
@@ -948,42 +971,72 @@
     }
   });
 
-  // --- РИСОВАНИЕ И СОЗДАНИЕ БИТИКА ---
   const canvas = document.getElementById('draw-canvas');
   const ctx = canvas.getContext('2d');
   let isDrawing = false;
 
-  function getPointerPos(e) {
+  function getClientCoords(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
     const scaleX = canvas.width / rect.width;
     const scaleY = canvas.height / rect.height;
     return {
-      x: (e.clientX - rect.left) * scaleX,
-      y: (e.clientY - rect.top) * scaleY
+      x: (clientX - rect.left) * scaleX,
+      y: (clientY - rect.top) * scaleY
     };
   }
 
-  canvas.addEventListener('pointerdown', (e) => {
+  function startStroke(clientX, clientY) {
     isDrawing = true;
     hasDrawn = true;
-    const pos = getPointerPos(e);
+    const pos = getClientCoords(clientX, clientY);
     ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 5;
+    ctx.lineWidth = 3.5;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.beginPath();
     ctx.moveTo(pos.x, pos.y);
+    ctx.lineTo(pos.x + 0.1, pos.y + 0.1);
+    ctx.stroke();
+  }
+
+  function moveStroke(clientX, clientY) {
+    if (!isDrawing) return;
+    const pos = getClientCoords(clientX, clientY);
+    ctx.lineTo(pos.x, pos.y);
+    ctx.stroke();
+  }
+
+  function endStroke() {
+    isDrawing = false;
+  }
+
+  canvas.addEventListener('touchstart', (e) => {
+    if (e.cancelable) e.preventDefault();
+    if (e.touches.length > 0) {
+      startStroke(e.touches[0].clientX, e.touches[0].clientY);
+    }
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', (e) => {
+    if (e.cancelable) e.preventDefault();
+    if (e.touches.length > 0) {
+      moveStroke(e.touches[0].clientX, e.touches[0].clientY);
+    }
+  }, { passive: false });
+
+  canvas.addEventListener('touchend', endStroke);
+  canvas.addEventListener('touchcancel', endStroke);
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse') startStroke(e.clientX, e.clientY);
   });
 
   canvas.addEventListener('pointermove', (e) => {
-    if (!isDrawing) return;
-    const pos = getPointerPos(e);
-    ctx.lineTo(pos.x, pos.y);
-    ctx.stroke();
+    if (e.pointerType === 'mouse') moveStroke(e.clientX, e.clientY);
   });
 
-  window.addEventListener('pointerup', () => {
-    isDrawing = false;
+  window.addEventListener('pointerup', (e) => {
+    if (e.pointerType === 'mouse') endStroke();
   });
 
   async function openCreateMode() {
@@ -996,11 +1049,16 @@
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     hasDrawn = false;
+    isSubmitting = false;
     currentReserveToken = "";
     document.getElementById('chk-hidden').checked = false;
     document.getElementById('pass-setup-box').classList.add('hidden');
     document.getElementById('input-new-pass').value = '';
     document.getElementById('reserved-coords').textContent = 'Высота: *,*** Широта: *,***';
+
+    const submitBtn = document.getElementById('btn-submit');
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Отправить битик на проверку';
 
     const tick = () => {
       document.getElementById('live-time').textContent = formatUTCNow() + ' GMT';
@@ -1029,12 +1087,15 @@
 
   document.getElementById('btn-cancel').addEventListener('click', goHome);
 
-  document.getElementById('btn-submit').addEventListener('click', async () => {
+  const submitBtn = document.getElementById('btn-submit');
+  submitBtn.addEventListener('click', async () => {
+    if (isSubmitting) return;
+
     const errEl = document.getElementById('create-error');
-    errEl.textContent = '';
+    if (errEl) errEl.textContent = '';
 
     if (!hasDrawn) {
-      errEl.textContent = 'Нельзя отправить пустой битик';
+      if (errEl) errEl.textContent = 'Нельзя отправить пустой битик';
       return;
     }
 
@@ -1042,9 +1103,13 @@
     const password = document.getElementById('input-new-pass').value.trim();
 
     if (isHidden && !password) {
-      errEl.textContent = 'Установите пароль для скрытого битика';
+      if (errEl) errEl.textContent = 'Установите пароль для скрытого битика';
       return;
     }
+
+    isSubmitting = true;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Отправка...';
 
     clearInterval(timerInterval);
     const imageBase64 = canvas.toDataURL('image/png');
@@ -1062,17 +1127,29 @@
           token: tokenToSubmit
         })
       });
+
       if (!res.ok) {
-        errEl.textContent = 'Не удалось отправить битик на проверку';
+        if (errEl) errEl.textContent = 'Не удалось отправить битик на проверку';
+        isSubmitting = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Отправить битик на проверку';
         return;
       }
+
       const saved = await res.json();
       document.getElementById('live-time').textContent = saved.time + ' GMT';
       document.getElementById('reserved-coords').textContent = 'Высота: ' + saved.lat + ' Широта: ' + saved.lon;
     } catch (e) {
-      errEl.textContent = 'Ошибка соединения с сервером';
+      if (errEl) errEl.textContent = 'Ошибка соединения с сервером';
+      isSubmitting = false;
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Отправить битик на проверку';
       return;
     }
+
+    isSubmitting = false;
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Отправить битик на проверку';
 
     const modal = document.getElementById('modal');
     modal.style.display = 'flex';
