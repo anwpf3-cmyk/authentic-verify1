@@ -9,7 +9,6 @@
     --bg: #050505;
     --fg: #ffffff;
     --border: rgba(255, 255, 255, 0.25);
-    --panel-bg: rgba(12, 12, 12, 0.85);
     --blur-bg: rgba(20, 20, 20, 0.72);
     --neon-green: #00b84c;
     --invert: 0;
@@ -19,7 +18,6 @@
     --bg: #f5f5f5;
     --fg: #0a0a0a;
     --border: rgba(0, 0, 0, 0.25);
-    --panel-bg: rgba(242, 242, 242, 0.88);
     --blur-bg: rgba(235, 235, 235, 0.75);
     --neon-green: #00943d;
     --invert: 1;
@@ -47,7 +45,6 @@
     display: flex;
     width: 100%;
     height: 100%;
-    will-change: transform, opacity;
   }
 
   #left-pane {
@@ -110,7 +107,6 @@
     justify-content: center;
   }
 
-  /* Кнопки без залипающей подсветки выделения */
   button {
     background: transparent;
     color: var(--fg);
@@ -192,8 +188,8 @@
 
   .bitik-wrapper {
     position: relative;
-    width: min(44vw, 76vh);
-    height: min(44vw, 76vh);
+    width: min(44vw, 74vh);
+    height: min(44vw, 74vh);
     border: 1px solid var(--border);
     display: flex;
     align-items: center;
@@ -207,6 +203,21 @@
 
   body.light-theme .bitik-wrapper {
     background: #ffffff;
+  }
+
+  /* Тоненькая неоново-фиолетовая градиентная рамка для старых битиков */
+  .bitik-wrapper.legacy-border {
+    border: 1.5px solid transparent;
+    background:
+      linear-gradient(#000000, #000000) padding-box,
+      linear-gradient(135deg, #b829ff, #6b00ff, #e056fd, #8c1aff) border-box;
+    box-shadow: 0 0 12px rgba(184, 41, 255, 0.25);
+  }
+
+  body.light-theme .bitik-wrapper.legacy-border {
+    background:
+      linear-gradient(#ffffff, #ffffff) padding-box,
+      linear-gradient(135deg, #b829ff, #6b00ff, #e056fd, #8c1aff) border-box;
   }
 
   canvas,
@@ -224,9 +235,8 @@
     touch-action: none;
   }
 
-  /* Единая панель информации ПОД битиком (и при просмотре, и при создании) */
   .bitik-meta-panel {
-    width: min(44vw, 76vh);
+    width: min(44vw, 74vh);
     padding: 10px 2px 0;
     display: flex;
     justify-content: space-between;
@@ -265,6 +275,37 @@
 
   .coords-copy-value:active {
     opacity: 0.55;
+  }
+
+  /* Палитра неоновых цветов под временем создания */
+  .color-palette-bar {
+    width: min(44vw, 74vh);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    padding-left: 2px;
+  }
+
+  .color-swatch {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1.5px solid rgba(128, 128, 128, 0.45);
+    background-color: var(--swatch-color);
+    filter: invert(var(--invert));
+    box-shadow: 0 0 7px var(--swatch-color);
+    opacity: 0.85;
+    transition: transform 0.16s ease, opacity 0.16s ease;
+  }
+
+  .color-swatch.active {
+    transform: scale(1.24);
+    opacity: 1;
+    border-color: #ffffff;
+    box-shadow: 0 0 11px var(--swatch-color);
   }
 
   .locked-blur-overlay {
@@ -308,7 +349,7 @@
     opacity: 0.55;
     margin-top: 12px;
     text-align: center;
-    max-width: min(44vw, 76vh);
+    max-width: min(44vw, 74vh);
   }
 
   .settings-box {
@@ -400,38 +441,32 @@
   .hidden {
     display: none !important;
   }
-
   @media (max-width: 820px) {
     body {
       flex-direction: column;
-      padding-bottom: 64px;
+      padding-bottom: 72px;
+      overflow: hidden;
     }
 
     #app {
+      display: flex;
+      flex-direction: row;
+      width: 300vw;
+      height: calc(100vh - 72px);
+      transform: translateX(-100vw);
+      will-change: transform;
+    }
+
+    .mobile-tab-slide {
+      width: 100vw;
+      height: 100%;
+      flex-shrink: 0;
+      display: flex;
       flex-direction: column;
-      height: calc(100vh - 64px);
-    }
-
-    #app.split #left-pane,
-    #left-pane {
-      width: 100% !important;
-      flex: none;
-      height: auto;
-      opacity: 1;
-      border-right: none;
-      padding: 46px 16px 6px;
       align-items: center;
       justify-content: flex-start;
-    }
-
-    #app.split #right-pane,
-    #right-pane {
-      width: 100% !important;
-      flex: 1;
-      height: auto;
-      padding: 2px 16px 12px;
-      align-items: center;
-      justify-content: flex-start;
+      padding: 46px 16px 10px;
+      overflow-y: auto;
     }
 
     #menu-view,
@@ -440,28 +475,41 @@
     }
 
     .bitik-wrapper {
-      width: min(86vw, 46vh);
-      height: min(86vw, 46vh);
+      width: min(84vw, 43vh);
+      height: min(84vw, 43vh);
     }
 
-    .bitik-meta-panel {
-      width: min(86vw, 46vh);
+    .bitik-meta-panel,
+    .color-palette-bar {
+      width: min(84vw, 43vh);
       font-size: 0.7rem;
     }
 
+    .color-palette-bar {
+      gap: 9px;
+      margin-top: 8px;
+    }
+
+    .color-swatch {
+      width: 19px;
+      height: 19px;
+      min-width: 19px;
+    }
+
     .hint {
-      max-width: 86vw;
+      max-width: 84vw;
       font-size: 0.74rem;
       margin-top: 10px;
     }
 
     .settings-box {
-      width: min(86vw, 46vh);
-      max-width: min(86vw, 46vh);
+      width: min(84vw, 43vh);
+      max-width: min(84vw, 43vh);
+      margin-top: 2px;
     }
 
     .undo-row {
-      margin-top: 2px;
+      margin-top: 0;
     }
 
     .checkbox-row {
@@ -469,7 +517,7 @@
     }
 
     #pass-setup-box {
-      height: 42px;
+      height: 40px;
       display: flex;
       align-items: center;
     }
@@ -501,23 +549,27 @@
       font-size: 0.72rem;
     }
 
+    /* Нижняя панель: чуть выше и кнопки на ~15% ближе друг к другу */
     #mobile-nav {
       position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 64px;
-      background: var(--bg);
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 78vw;
+      max-width: 310px;
+      height: 58px;
+      background: transparent;
       border-top: 1px solid transparent;
       display: flex;
       align-items: center;
-      justify-content: space-around;
+      justify-content: space-between;
+      padding: 0 12px;
       z-index: 150;
     }
 
     .nav-icon-btn {
       border: 1px solid transparent;
-      padding: 10px 24px;
+      padding: 10px 16px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -539,10 +591,11 @@
 <button id="theme-toggle">Светлая тема</button>
 
 <div id="app">
-  <div id="left-pane">
-    <div id="view-container" class="hidden">
-      <div class="bitik-wrapper" id="viewer-box">
-        <img id="view-img" class="bitik-img" src="" alt="Битик">
+  <!-- Слайд 0 (для мобильной карусели): Поиск -->
+  <div id="slide-find" class="mobile-tab-slide hidden">
+    <div id="find-view-box" class="hidden" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+      <div class="bitik-wrapper" id="find-viewer-box">
+        <img id="find-view-img" class="bitik-img" src="" alt="Битик">
 
         <div id="locked-overlay" class="locked-blur-overlay hidden">
           <p>Этот битик скрыт его создателем, введите пароль для просмотра.</p>
@@ -550,6 +603,38 @@
           <button id="btn-unlock" style="padding: 9px 20px;">Открыть</button>
           <div id="unlock-error" class="error-text"></div>
         </div>
+      </div>
+
+      <div class="bitik-meta-panel" id="find-meta-panel">
+        <div class="bitik-meta-left">
+          <div>Время создания:</div>
+          <div id="find-view-time">--.--.--. --:--:--</div>
+        </div>
+        <div class="bitik-meta-right">
+          <span class="coords-label">Координаты битика:</span>
+          <span id="find-view-coords" class="coords-copy-value" title="Нажмите, чтобы скопировать">* ***</span>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: 12px;">
+        <button id="btn-back-to-search" style="padding: 8px 16px; font-size: 0.8rem;">Искать другой битик</button>
+      </div>
+    </div>
+
+    <div id="search-inputs-container" style="width: 300px; max-width: 85%; margin-top: 18vh;">
+      <label for="input-coords">Координаты битика</label>
+      <input type="text" id="input-coords" placeholder="1 1.052" autocomplete="off">
+
+      <button id="btn-do-search" style="width: 100%;">Найти</button>
+      <div id="search-error" class="error-text"></div>
+    </div>
+  </div>
+
+  <!-- Левая половина (ПК) / Слайд 1 (Мобильная лента) -->
+  <div id="left-pane" class="mobile-tab-slide">
+    <div id="view-container" class="hidden">
+      <div class="bitik-wrapper" id="viewer-box">
+        <img id="view-img" class="bitik-img" src="" alt="Битик">
       </div>
 
       <div class="bitik-meta-panel" id="view-meta-panel">
@@ -564,8 +649,22 @@
       </div>
 
       <div id="nav-hint" class="hint">Свайп в любую сторону - случайный битик</div>
-      <div id="research-wrap" class="hidden" style="text-align: center; margin-top: 12px;">
-        <button id="btn-back-to-search" style="padding: 8px 16px; font-size: 0.8rem;">Искать другой битик</button>
+    </div>
+
+    <div id="empty-spectrum-msg" class="hint hidden">В СПЕКТРе пока нет ни одного одобренного битика</div>
+  </div>
+
+  <!-- Правая половина (ПК) / Слайд 2 (Мобильное создание) -->
+  <div id="right-pane" class="mobile-tab-slide">
+    <div id="menu-view" style="display: flex; flex-direction: column; align-items: center;">
+      <h1 class="title">СПЕКТР</h1>
+      <p class="subtitle">
+        место, где каждый может сохранить свой момент в битик, и получить его координаты в базе СПЕКТРа.
+      </p>
+      <div class="btn-group">
+        <button id="btn-random">Случайный битик</button>
+        <button id="btn-find">Найти битик</button>
+        <button id="btn-create">Создать битик</button>
       </div>
     </div>
 
@@ -573,7 +672,6 @@
       <div class="bitik-wrapper">
         <canvas id="draw-canvas" width="500" height="500"></canvas>
       </div>
-      <!-- Единый стиль панели под холстом при создании -->
       <div class="bitik-meta-panel">
         <div class="bitik-meta-left">
           <div>Время создания:</div>
@@ -584,29 +682,17 @@
           <span id="reserved-coords" class="coords-copy-value" title="Нажмите, чтобы скопировать">* ***</span>
         </div>
       </div>
-    </div>
 
-    <div id="search-inputs-container" class="hidden" style="width: 300px; max-width: 85%;">
-      <label for="input-coords">Координаты битика</label>
-      <input type="text" id="input-coords" placeholder="1 1.052" autocomplete="off">
-
-      <button id="btn-do-search" style="width: 100%;">Найти</button>
-      <div id="search-error" class="error-text"></div>
-    </div>
-
-    <div id="empty-spectrum-msg" class="hint hidden">В СПЕКТРе пока нет ни одного одобренного битика</div>
-  </div>
-
-  <div id="right-pane">
-    <div id="menu-view" style="display: flex; flex-direction: column; align-items: center;">
-      <h1 class="title">СПЕКТР</h1>
-      <p class="subtitle">
-        место, где каждый может сохранить свой момент в битик, и получить его координаты в базе СПЕКТРа.
-      </p>
-      <div class="btn-group">
-        <button id="btn-random">Случайный битик</button>
-        <button id="btn-find">Найти битик</button>
-        <button id="btn-create">Создать битик</button>
+      <!-- Палитра неоновых цветов под временем создания (инвертируется при смене темы) -->
+      <div class="color-palette-bar" id="color-palette">
+        <button type="button" class="color-swatch active" data-color="#ffffff" style="--swatch-color: #ffffff;" title="Базовый"></button>
+        <button type="button" class="color-swatch" data-color="#ff1e56" style="--swatch-color: #ff1e56;" title="Красный"></button>
+        <button type="button" class="color-swatch" data-color="#1e90ff" style="--swatch-color: #1e90ff;" title="Синий"></button>
+        <button type="button" class="color-swatch" data-color="#00ff66" style="--swatch-color: #00ff66;" title="Зелёный"></button>
+        <button type="button" class="color-swatch" data-color="#b829ff" style="--swatch-color: #b829ff;" title="Фиолетовый"></button>
+        <button type="button" class="color-swatch" data-color="#ff2a9d" style="--swatch-color: #ff2a9d;" title="Розовый"></button>
+        <button type="button" class="color-swatch" data-color="#ffe600" style="--swatch-color: #ffe600;" title="Жёлтый"></button>
+        <button type="button" class="color-swatch" data-color="#00f5d4" style="--swatch-color: #00f5d4;" title="Бирюзовый"></button>
       </div>
     </div>
 
@@ -674,11 +760,13 @@
     <p>Битик отправлен на проверку, возможно в скором времени он пополнит собой СПЕКТР.</p>
   </div>
 </div>
+
 <script>
   const API_URL = "https://spektr-production-0cbbbe54.up.railway.app";
 
   let currentMode = 'home';
   let currentBitik = null;
+  let preloadedBitik = null;
   let seenHistory = [];
   let isAnimatingSwipe = false;
   let isAnimatingTab = false;
@@ -690,23 +778,28 @@
   let strokeHistory = [];
   let timerInterval = null;
   let hasDrawn = false;
+  let currentBrushColor = "#ffffff";
 
   const app = document.getElementById('app');
+  const slideFind = document.getElementById('slide-find');
+  const leftPane = document.getElementById('left-pane');
+  const rightPane = document.getElementById('right-pane');
   const viewContainer = document.getElementById('view-container');
   const drawContainer = document.getElementById('draw-container');
+  const findViewBox = document.getElementById('find-view-box');
   const searchInputsContainer = document.getElementById('search-inputs-container');
   const menuView = document.getElementById('menu-view');
   const createSettingsView = document.getElementById('create-settings-view');
   const emptyMsg = document.getElementById('empty-spectrum-msg');
   const lockedOverlay = document.getElementById('locked-overlay');
-  const viewMetaPanel = document.getElementById('view-meta-panel');
+  const findMetaPanel = document.getElementById('find-meta-panel');
   const viewerBox = document.getElementById('viewer-box');
+  const findViewerBox = document.getElementById('find-viewer-box');
 
   function isMobile() {
     return window.innerWidth <= 820;
   }
 
-  // Автоматически снимаем фокус со всех кнопок при клике, чтобы не оставалась подсветка
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('button');
     if (btn) btn.blur();
@@ -724,6 +817,15 @@
     themeToggle.textContent = document.body.classList.contains('light-theme')
       ? 'Тёмная тема'
       : 'Светлая тема';
+  });
+
+  // Выбор неонового цвета кисти
+  document.querySelectorAll('.color-swatch').forEach((swatch) => {
+    swatch.addEventListener('click', () => {
+      document.querySelectorAll('.color-swatch').forEach((s) => s.classList.remove('active'));
+      swatch.classList.add('active');
+      currentBrushColor = swatch.dataset.color || '#ffffff';
+    });
   });
 
   function formatUTCNow() {
@@ -752,42 +854,6 @@
 
   window.addEventListener('beforeunload', releaseCurrentReservation);
 
-  function hideAllPanels() {
-    clearInterval(timerInterval);
-    viewerBox.style.transition = 'none';
-    viewerBox.style.transform = 'translate(0, 0)';
-    viewerBox.style.opacity = '1';
-    viewContainer.classList.add('hidden');
-    drawContainer.classList.add('hidden');
-    searchInputsContainer.classList.add('hidden');
-    createSettingsView.classList.add('hidden');
-    emptyMsg.classList.add('hidden');
-    lockedOverlay.classList.add('hidden');
-    viewMetaPanel.classList.remove('hidden');
-    menuView.classList.remove('hidden');
-    document.getElementById('research-wrap').classList.add('hidden');
-    document.getElementById('search-error').textContent = '';
-    document.getElementById('create-error').textContent = '';
-    document.getElementById('unlock-error').textContent = '';
-  }
-
-  function discardDraftAndGoHome() {
-    releaseCurrentReservation();
-    hasActiveDraft = false;
-    strokeHistory = [];
-    hasDrawn = false;
-    reservedCoordsText = "* ***";
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    if (isMobile()) {
-      openRandomMode();
-      return;
-    }
-    currentMode = 'home';
-    hideAllPanels();
-    app.classList.remove('split');
-  }
-
   function setupCopyHandler(el) {
     el.addEventListener('click', async () => {
       const raw = el.dataset.coords || el.textContent.trim();
@@ -812,17 +878,17 @@
   }
 
   setupCopyHandler(document.getElementById('view-coords'));
+  setupCopyHandler(document.getElementById('find-view-coords'));
   setupCopyHandler(document.getElementById('reserved-coords'));
 
-  function displayBitik(bitik, isRandomMode) {
+  function renderFeedBitik(bitik) {
     currentBitik = bitik;
     if (bitik && bitik.id) {
       seenHistory.push(bitik.id);
       if (seenHistory.length > 15) seenHistory.shift();
     }
     emptyMsg.classList.add('hidden');
-    lockedOverlay.classList.add('hidden');
-    viewMetaPanel.classList.remove('hidden');
+    viewerBox.classList.toggle('legacy-border', Boolean(bitik.is_legacy));
     document.getElementById('view-img').src = bitik.img;
     document.getElementById('view-time').textContent = bitik.time;
 
@@ -830,23 +896,34 @@
     coordsEl.textContent = bitik.lat + ' ' + bitik.lon;
     coordsEl.dataset.coords = bitik.lat + ' ' + bitik.lon;
 
-    document.getElementById('nav-hint').style.display = isRandomMode ? 'block' : 'none';
-    document.getElementById('research-wrap').classList.toggle('hidden', isRandomMode);
     viewContainer.classList.remove('hidden');
   }
 
-  function displayLockedBlur(lat, lon) {
-    pendingLockedCoords = { lat: lat, lon: lon };
-    emptyMsg.classList.add('hidden');
+  function renderFoundBitik(bitik) {
+    lockedOverlay.classList.add('hidden');
+    findMetaPanel.classList.remove('hidden');
     searchInputsContainer.classList.add('hidden');
-    viewMetaPanel.classList.add('hidden');
-    document.getElementById('nav-hint').style.display = 'none';
-    document.getElementById('research-wrap').classList.remove('hidden');
-    document.getElementById('view-img').src = '';
+    findViewerBox.classList.toggle('legacy-border', Boolean(bitik.is_legacy));
+    document.getElementById('find-view-img').src = bitik.img;
+    document.getElementById('find-view-time').textContent = bitik.time;
+
+    const coordsEl = document.getElementById('find-view-coords');
+    coordsEl.textContent = bitik.lat + ' ' + bitik.lon;
+    coordsEl.dataset.coords = bitik.lat + ' ' + bitik.lon;
+
+    findViewBox.classList.remove('hidden');
+  }
+
+  function displayLockedBlur(lat, lon, isLegacy) {
+    pendingLockedCoords = { lat: lat, lon: lon };
+    searchInputsContainer.classList.add('hidden');
+    findMetaPanel.classList.add('hidden');
+    findViewerBox.classList.toggle('legacy-border', Boolean(isLegacy));
+    document.getElementById('find-view-img').src = '';
     document.getElementById('input-unlock-pass').value = '';
     document.getElementById('unlock-error').textContent = '';
     lockedOverlay.classList.remove('hidden');
-    viewContainer.classList.remove('hidden');
+    findViewBox.classList.remove('hidden');
   }
 
   async function fetchRandomBitikData() {
@@ -858,10 +935,34 @@
     return { data: data };
   }
 
+  // Фоновая предзагрузка следующего битика, чтобы свайпы и переключения были мгновенными
+  async function preloadNextFeedBitik() {
+    try {
+      const res = await fetchRandomBitikData();
+      if (res.data) {
+        preloadedBitik = res.data;
+        const imgPre = new Image();
+        imgPre.src = res.data.img;
+      }
+    } catch (e) {}
+  }
+
   async function loadRandomBitik(swipeDirection) {
     if (isAnimatingSwipe) return;
 
+    // Если битик уже загружен в ленте и мы просто переключили вкладку — не перезагружаем с чёрным экраном
+    if (!swipeDirection && currentBitik && !viewContainer.classList.contains('hidden')) {
+      return;
+    }
+
     if (!swipeDirection || viewContainer.classList.contains('hidden')) {
+      if (preloadedBitik) {
+        const ready = preloadedBitik;
+        preloadedBitik = null;
+        renderFeedBitik(ready);
+        preloadNextFeedBitik();
+        return;
+      }
       try {
         const result = await fetchRandomBitikData();
         if (result.empty) {
@@ -870,7 +971,8 @@
           return;
         }
         if (result.data) {
-          displayBitik(result.data, true);
+          renderFeedBitik(result.data);
+          preloadNextFeedBitik();
         }
       } catch (e) {
         emptyMsg.textContent = 'Ошибка соединения с сервером';
@@ -888,12 +990,16 @@
     };
     const dir = offsets[swipeDirection] || offsets.left;
 
-    viewerBox.style.transition = 'transform 0.24s cubic-bezier(0.4, 0, 1, 1), opacity 0.22s ease';
+    viewerBox.style.transition = 'transform 0.22s cubic-bezier(0.4, 0, 1, 1), opacity 0.2s ease';
     viewerBox.style.transform = 'translate(' + dir.outX + ', ' + dir.outY + ')';
     viewerBox.style.opacity = '0';
 
-    const fetchPromise = fetchRandomBitikData().catch(() => ({ error: true }));
-    await new Promise((r) => setTimeout(r, 240));
+    const fetchPromise = preloadedBitik
+      ? Promise.resolve({ data: preloadedBitik })
+      : fetchRandomBitikData().catch(() => ({ error: true }));
+    preloadedBitik = null;
+
+    await new Promise((r) => setTimeout(r, 220));
     const result = await fetchPromise;
 
     if (result.empty) {
@@ -904,7 +1010,8 @@
     }
 
     if (result.data) {
-      displayBitik(result.data, true);
+      renderFeedBitik(result.data);
+      preloadNextFeedBitik();
     }
 
     viewerBox.style.transition = 'none';
@@ -912,46 +1019,22 @@
     viewerBox.style.opacity = '0';
     void viewerBox.offsetWidth;
 
-    viewerBox.style.transition = 'transform 0.26s cubic-bezier(0, 0, 0.2, 1), opacity 0.24s ease';
+    viewerBox.style.transition = 'transform 0.25s cubic-bezier(0, 0, 0.2, 1), opacity 0.22s ease';
     viewerBox.style.transform = 'translate(0, 0)';
     viewerBox.style.opacity = '1';
 
     setTimeout(() => {
       isAnimatingSwipe = false;
-    }, 260);
-  }
-  function openRandomMode() {
-    currentMode = 'random';
-    updateMobileNavActive('random');
-    hideAllPanels();
-    app.classList.add('split');
-    loadRandomBitik(null);
+    }, 250);
   }
 
-  document.getElementById('btn-random').addEventListener('click', openRandomMode);
-  document.getElementById('mob-btn-feed').addEventListener('click', () => switchTabWithSlide('random'));
-
-  window.addEventListener('keydown', (e) => {
-    if (currentMode !== 'random') return;
-    const keyMap = {
-      ArrowLeft: 'left',
-      ArrowRight: 'right',
-      ArrowUp: 'up',
-      ArrowDown: 'down'
-    };
-    if (keyMap[e.key]) {
-      e.preventDefault();
-      loadRandomBitik(keyMap[e.key]);
-    }
-  });
-
-  // Свайпы в 4 стороны по квадрату битика
+  // --- СВАЙПЫ В 4 СТОРОНЫ ПО БИТИКУ ---
   let swipeStartX = 0;
   let swipeStartY = 0;
   let isSwiping = false;
 
   function onSwipeStart(clientX, clientY) {
-    if (currentMode !== 'random' || !lockedOverlay.classList.contains('hidden')) return;
+    if (currentMode !== 'random') return;
     swipeStartX = clientX;
     swipeStartY = clientY;
     isSwiping = true;
@@ -986,21 +1069,15 @@
   }
 
   viewerBox.addEventListener('touchstart', (e) => {
-    if (e.touches.length === 1) {
-      onSwipeStart(e.touches[0].clientX, e.touches[0].clientY);
-    }
+    if (e.touches.length === 1) onSwipeStart(e.touches[0].clientX, e.touches[0].clientY);
   }, { passive: true });
 
   viewerBox.addEventListener('touchmove', (e) => {
-    if (e.touches.length === 1) {
-      onSwipeMove(e.touches[0].clientX, e.touches[0].clientY);
-    }
+    if (e.touches.length === 1) onSwipeMove(e.touches[0].clientX, e.touches[0].clientY);
   }, { passive: true });
 
   viewerBox.addEventListener('touchend', (e) => {
-    if (e.changedTouches.length > 0) {
-      onSwipeEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
-    }
+    if (e.changedTouches.length > 0) onSwipeEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
   });
 
   viewerBox.addEventListener('pointerdown', (e) => {
@@ -1015,21 +1092,18 @@
     if (e.pointerType === 'mouse') onSwipeEnd(e.clientX, e.clientY);
   });
 
+  window.addEventListener('keydown', (e) => {
+    if (currentMode !== 'random') return;
+    const keyMap = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
+    if (keyMap[e.key]) {
+      e.preventDefault();
+      loadRandomBitik(keyMap[e.key]);
+    }
+  });
+
   // --- ПОИСК БИТИКА ---
-  function openFindMode() {
-    currentMode = 'find';
-    updateMobileNavActive('find');
-    hideAllPanels();
-    app.classList.add('split');
-    searchInputsContainer.classList.remove('hidden');
-    document.getElementById('input-coords').value = '';
-  }
-
-  document.getElementById('btn-find').addEventListener('click', openFindMode);
-  document.getElementById('mob-btn-search').addEventListener('click', () => switchTabWithSlide('find'));
-
   document.getElementById('btn-back-to-search').addEventListener('click', () => {
-    viewContainer.classList.add('hidden');
+    findViewBox.classList.add('hidden');
     lockedOverlay.classList.add('hidden');
     searchInputsContainer.classList.remove('hidden');
     document.getElementById('search-error').textContent = '';
@@ -1038,9 +1112,8 @@
   document.getElementById('btn-do-search').addEventListener('click', async () => {
     const rawInput = document.getElementById('input-coords').value.trim();
     const errEl = document.getElementById('search-error');
-
     errEl.textContent = '';
-    viewContainer.classList.add('hidden');
+    findViewBox.classList.add('hidden');
 
     const parts = rawInput.split(/\s+/);
     if (parts.length !== 2 || !parts[0] || !parts[1]) {
@@ -1060,10 +1133,9 @@
       }
       const data = await res.json();
       if (data.requires_password) {
-        displayLockedBlur(lat, lon);
+        displayLockedBlur(lat, lon, data.is_legacy);
       } else {
-        searchInputsContainer.classList.add('hidden');
-        displayBitik(data, false);
+        renderFoundBitik(data);
       }
     } catch (e) {
       errEl.textContent = 'Ошибка соединения с сервером';
@@ -1092,13 +1164,13 @@
         return;
       }
       const data = await res.json();
-      displayBitik(data, false);
+      renderFoundBitik(data);
     } catch (e) {
       errEl.textContent = 'Ошибка соединения с сервером';
     }
   });
 
-  // --- РИСОВАНИЕ И СОЗДАНИЕ БИТИКА ---
+  // --- РИСОВАНИЕ ВЫБРАННЫМ НЕОНОВЫМ ЦВЕТОМ ---
   const canvas = document.getElementById('draw-canvas');
   const ctx = canvas.getContext('2d');
   let isDrawing = false;
@@ -1120,7 +1192,9 @@
     isDrawing = true;
     hasDrawn = true;
     const pos = getClientCoords(clientX, clientY);
-    ctx.strokeStyle = '#ffffff';
+    ctx.strokeStyle = currentBrushColor;
+    ctx.shadowColor = currentBrushColor;
+    ctx.shadowBlur = currentBrushColor === '#ffffff' ? 0 : 4;
     ctx.lineWidth = 3.5;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -1145,9 +1219,7 @@
     if (strokeHistory.length === 0) return;
     const prevState = strokeHistory.pop();
     ctx.putImageData(prevState, 0, 0);
-    if (strokeHistory.length === 0) {
-      hasDrawn = false;
-    }
+    if (strokeHistory.length === 0) hasDrawn = false;
   });
 
   document.getElementById('btn-reset-draft').addEventListener('click', async () => {
@@ -1164,16 +1236,12 @@
 
   canvas.addEventListener('touchstart', (e) => {
     if (e.cancelable) e.preventDefault();
-    if (e.touches.length > 0) {
-      startStroke(e.touches[0].clientX, e.touches[0].clientY);
-    }
+    if (e.touches.length > 0) startStroke(e.touches[0].clientX, e.touches[0].clientY);
   }, { passive: false });
 
   canvas.addEventListener('touchmove', (e) => {
     if (e.cancelable) e.preventDefault();
-    if (e.touches.length > 0) {
-      moveStroke(e.touches[0].clientX, e.touches[0].clientY);
-    }
+    if (e.touches.length > 0) moveStroke(e.touches[0].clientX, e.touches[0].clientY);
   }, { passive: false });
 
   canvas.addEventListener('touchend', endStroke);
@@ -1202,24 +1270,11 @@
         resEl.textContent = reservedCoordsText;
         resEl.dataset.coords = reservedCoordsText;
       }
-    } catch (e) {
-      console.error('Ошибка бронирования слота:', e);
-    }
+    } catch (e) {}
   }
 
-  async function openCreateMode() {
-    currentMode = 'create';
-    updateMobileNavActive('create');
-    hideAllPanels();
-    app.classList.add('split');
-    menuView.classList.add('hidden');
-    drawContainer.classList.remove('hidden');
-    createSettingsView.classList.remove('hidden');
-
-    const submitBtn = document.getElementById('btn-submit');
-    submitBtn.disabled = false;
-    submitBtn.textContent = 'Отправить битик на проверку';
-
+  function ensureDraftInitialized() {
+    clearInterval(timerInterval);
     const tick = () => {
       document.getElementById('live-time').textContent = formatUTCNow() + ' GMT';
     };
@@ -1246,28 +1301,41 @@
     const resEl = document.getElementById('reserved-coords');
     resEl.textContent = reservedCoordsText;
     resEl.dataset.coords = '';
-
-    await requestNewSlotReservation();
+    requestNewSlotReservation();
   }
-
-  document.getElementById('btn-create').addEventListener('click', openCreateMode);
-  document.getElementById('mob-btn-create').addEventListener('click', () => switchTabWithSlide('create'));
 
   document.getElementById('chk-hidden').addEventListener('change', (e) => {
     document.getElementById('pass-setup-box').classList.toggle('hidden', !e.target.checked);
   });
 
-  document.getElementById('btn-cancel').addEventListener('click', discardDraftAndGoHome);
+  document.getElementById('btn-cancel').addEventListener('click', () => {
+    releaseCurrentReservation();
+    hasActiveDraft = false;
+    strokeHistory = [];
+    hasDrawn = false;
+    reservedCoordsText = '* ***';
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (isMobile()) {
+      goToMobileTab('random', true);
+    } else {
+      clearInterval(timerInterval);
+      currentMode = 'home';
+      drawContainer.classList.add('hidden');
+      createSettingsView.classList.add('hidden');
+      menuView.classList.remove('hidden');
+      app.classList.remove('split');
+    }
+  });
 
   const submitBtn = document.getElementById('btn-submit');
   submitBtn.addEventListener('click', async () => {
     if (isSubmitting) return;
-
     const errEl = document.getElementById('create-error');
-    if (errEl) errEl.textContent = '';
+    errEl.textContent = '';
 
     if (!hasDrawn) {
-      if (errEl) errEl.textContent = 'Нельзя отправить пустой битик';
+      errEl.textContent = 'Нельзя отправить пустой битик';
       return;
     }
 
@@ -1275,7 +1343,7 @@
     const password = document.getElementById('input-new-pass').value.trim();
 
     if (isHidden && !password) {
-      if (errEl) errEl.textContent = 'Установите пароль для скрытого битика';
+      errEl.textContent = 'Установите пароль для скрытого битика';
       return;
     }
 
@@ -1301,7 +1369,7 @@
       });
 
       if (!res.ok) {
-        if (errEl) errEl.textContent = 'Не удалось отправить битик на проверку';
+        errEl.textContent = 'Не удалось отправить битик на проверку';
         isSubmitting = false;
         submitBtn.disabled = false;
         submitBtn.textContent = 'Отправить битик на проверку';
@@ -1314,7 +1382,7 @@
       resEl.textContent = saved.lat + ' ' + saved.lon;
       resEl.dataset.coords = saved.lat + ' ' + saved.lon;
     } catch (e) {
-      if (errEl) errEl.textContent = 'Ошибка соединения с сервером';
+      errEl.textContent = 'Ошибка соединения с сервером';
       isSubmitting = false;
       submitBtn.disabled = false;
       submitBtn.textContent = 'Отправить битик на проверку';
@@ -1336,63 +1404,88 @@
     setTimeout(() => {
       modal.style.display = 'none';
       if (isMobile()) {
-        openRandomMode();
+        goToMobileTab('random', true);
       } else {
         currentMode = 'home';
-        hideAllPanels();
+        drawContainer.classList.add('hidden');
+        createSettingsView.classList.add('hidden');
+        menuView.classList.remove('hidden');
         app.classList.remove('split');
       }
     }, 3000);
   });
 
+  // --- РЕЖИМЫ ПК ---
+  document.getElementById('btn-random').addEventListener('click', () => {
+    if (isMobile()) return;
+    currentMode = 'random';
+    slideFind.classList.add('hidden');
+    drawContainer.classList.add('hidden');
+    createSettingsView.classList.add('hidden');
+    menuView.classList.remove('hidden');
+    app.classList.add('split');
+    loadRandomBitik(null);
+  });
+
+  document.getElementById('btn-find').addEventListener('click', () => {
+    if (isMobile()) return;
+    currentMode = 'find';
+    viewContainer.classList.add('hidden');
+    drawContainer.classList.add('hidden');
+    createSettingsView.classList.add('hidden');
+    menuView.classList.remove('hidden');
+    slideFind.classList.remove('hidden');
+    slideFind.style.width = '50%';
+    leftPane.classList.add('hidden');
+    app.classList.add('split');
+  });
+
+  document.getElementById('btn-create').addEventListener('click', () => {
+    if (isMobile()) return;
+    currentMode = 'create';
+    slideFind.classList.add('hidden');
+    leftPane.classList.remove('hidden');
+    viewContainer.classList.add('hidden');
+    menuView.classList.add('hidden');
+    drawContainer.classList.remove('hidden');
+    createSettingsView.classList.remove('hidden');
+    app.classList.add('split');
+    ensureDraftInitialized();
+  });
+
+  // --- 3-ЭКРАННАЯ КАРУСЕЛЬ TELEGRAM ДЛЯ МОБИЛЬНОЙ ВЕРСИИ ---
   const tabOrder = ['find', 'random', 'create'];
 
-  function activateTabDirect(targetMode) {
-    if (targetMode === 'find') openFindMode();
-    if (targetMode === 'random') openRandomMode();
-    if (targetMode === 'create') openCreateMode();
+  function setupMobileCarousel() {
+    if (!isMobile()) return;
+    slideFind.classList.remove('hidden');
+    leftPane.classList.remove('hidden');
+    menuView.classList.add('hidden');
+    drawContainer.classList.remove('hidden');
+    createSettingsView.classList.remove('hidden');
+    ensureDraftInitialized();
+    loadRandomBitik(null);
   }
 
-  async function switchTabWithSlide(targetMode) {
-    if (!isMobile()) {
-      activateTabDirect(targetMode);
-      return;
+  function goToMobileTab(targetMode, animate) {
+    currentMode = targetMode;
+    updateMobileNavActive(targetMode);
+    const idx = tabOrder.indexOf(targetMode);
+    if (idx === -1) return;
+
+    if (targetMode === 'random') {
+      loadRandomBitik(null);
+    } else if (targetMode === 'create') {
+      ensureDraftInitialized();
     }
-    if (isAnimatingTab || targetMode === currentMode) {
-      app.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease';
-      app.style.transform = 'translateX(0px)';
-      app.style.opacity = '1';
-      return;
-    }
 
-    const oldIdx = tabOrder.indexOf(currentMode);
-    const newIdx = tabOrder.indexOf(targetMode);
-    const direction = newIdx > oldIdx ? -1 : 1;
-
-    isAnimatingTab = true;
-    app.style.transition = 'transform 0.22s cubic-bezier(0.4, 0, 1, 1), opacity 0.2s ease';
-    app.style.transform = 'translateX(' + (direction * 45) + '%)';
-    app.style.opacity = '0';
-
-    await new Promise((r) => setTimeout(r, 220));
-    activateTabDirect(targetMode);
-
-    app.style.transition = 'none';
-    app.style.transform = 'translateX(' + (-direction * 45) + '%)';
-    app.style.opacity = '0';
-    void app.offsetWidth;
-
-    app.style.transition = 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease';
-    app.style.transform = 'translateX(0px)';
-    app.style.opacity = '1';
-
-    setTimeout(() => {
-      app.style.transition = '';
-      app.style.transform = '';
-      app.style.opacity = '';
-      isAnimatingTab = false;
-    }, 320);
+    app.style.transition = animate ? 'transform 0.34s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+    app.style.transform = 'translateX(' + (-idx * 100) + 'vw)';
   }
+
+  document.getElementById('mob-btn-search').addEventListener('click', () => goToMobileTab('find', true));
+  document.getElementById('mob-btn-feed').addEventListener('click', () => goToMobileTab('random', true));
+  document.getElementById('mob-btn-create').addEventListener('click', () => goToMobileTab('create', true));
 
   let navSwipeStartX = 0;
   let navSwipeStartY = 0;
@@ -1401,7 +1494,7 @@
   let navAxisLocked = null;
 
   document.addEventListener('touchstart', (e) => {
-    if (!isMobile() || isAnimatingTab || e.touches.length !== 1) return;
+    if (!isMobile() || e.touches.length !== 1) return;
     if (e.target.closest('#viewer-box') || e.target.closest('#draw-canvas') || e.target.closest('input, button, label, .coords-copy-value')) {
       isNavSwiping = false;
       return;
@@ -1420,18 +1513,18 @@
     const dy = e.touches[0].clientY - navSwipeStartY;
 
     if (!navAxisLocked) {
-      if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
-        navAxisLocked = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y';
+      if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
+        navAxisLocked = Math.abs(dx) > Math.abs(dy) * 1.15 ? 'x' : 'y';
       }
     }
 
     if (navAxisLocked === 'x') {
       navSwipeDx = dx;
       const idx = tabOrder.indexOf(currentMode);
+      const basePx = -idx * window.innerWidth;
       const atEdge = (dx > 0 && idx === 0) || (dx < 0 && idx === tabOrder.length - 1);
-      const damp = atEdge ? 0.2 : 0.65;
-      app.style.transform = 'translateX(' + (dx * damp) + 'px)';
-      app.style.opacity = String(Math.max(0.45, 1 - Math.abs(dx * damp) / 420));
+      const effectiveDx = atEdge ? dx * 0.25 : dx;
+      app.style.transform = 'translateX(' + (basePx + effectiveDx) + 'px)';
     }
   }, { passive: true });
 
@@ -1439,31 +1532,25 @@
     if (!isNavSwiping || !isMobile()) return;
     isNavSwiping = false;
 
+    const idx = tabOrder.indexOf(currentMode);
     if (navAxisLocked !== 'x') {
-      app.style.transform = '';
-      app.style.opacity = '';
+      goToMobileTab(currentMode, true);
       return;
     }
 
-    const idx = tabOrder.indexOf(currentMode);
-    if (navSwipeDx < -55 && idx < tabOrder.length - 1) {
-      switchTabWithSlide(tabOrder[idx + 1]);
-    } else if (navSwipeDx > 55 && idx > 0) {
-      switchTabWithSlide(tabOrder[idx - 1]);
+    const threshold = window.innerWidth * 0.18;
+    if (navSwipeDx < -threshold && idx < tabOrder.length - 1) {
+      goToMobileTab(tabOrder[idx + 1], true);
+    } else if (navSwipeDx > threshold && idx > 0) {
+      goToMobileTab(tabOrder[idx - 1], true);
     } else {
-      app.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease';
-      app.style.transform = 'translateX(0px)';
-      app.style.opacity = '1';
-      setTimeout(() => {
-        app.style.transition = '';
-        app.style.transform = '';
-        app.style.opacity = '';
-      }, 280);
+      goToMobileTab(currentMode, true);
     }
   });
 
   if (isMobile()) {
-    openRandomMode();
+    setupMobileCarousel();
+    goToMobileTab('random', false);
   }
 </script>
 </body>
