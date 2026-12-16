@@ -211,7 +211,6 @@
     background: #ffffff;
   }
 
-  /* Тоненькая неоново-фиолетовая градиентная рамка для старых битиков */
   .bitik-wrapper.legacy-border {
     border: 1.5px solid transparent;
     background:
@@ -283,7 +282,6 @@
     opacity: 0.55;
   }
 
-  /* Палитра неоновых цветов под временем создания */
   .color-palette-bar {
     width: min(44vw, 74vh);
     display: flex;
@@ -302,7 +300,7 @@
     border: 1.5px solid rgba(128, 128, 128, 0.45);
     background-color: var(--swatch-color);
     filter: invert(var(--invert));
-    box-shadow: 0 0 7px var(--swatch-color);
+    box-shadow: none;
     opacity: 0.85;
     transition: transform 0.16s ease, opacity 0.16s ease;
   }
@@ -311,9 +309,8 @@
     transform: scale(1.24);
     opacity: 1;
     border-color: #ffffff;
-    box-shadow: 0 0 11px var(--swatch-color);
+    box-shadow: none;
   }
-
   .locked-blur-overlay {
     position: absolute;
     inset: 0;
@@ -447,6 +444,7 @@
   .hidden {
     display: none !important;
   }
+
   @media (max-width: 820px) {
     body {
       flex-direction: column;
@@ -463,9 +461,14 @@
       will-change: transform;
     }
 
-    .mobile-tab-slide {
+    .mobile-tab-slide,
+    #app.split #left-pane,
+    #left-pane,
+    #app.split #right-pane,
+    #right-pane {
       width: 100vw !important;
       height: 100%;
+      flex: none;
       flex-shrink: 0;
       opacity: 1 !important;
       border-right: none !important;
@@ -473,7 +476,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      padding: 46px 16px 10px;
+      padding: 52px 16px 10px !important;
       overflow-y: auto;
     }
 
@@ -561,7 +564,6 @@
       font-size: 0.72rem;
     }
 
-    /* Нижняя панель: чуть выше и кнопки на ~15% ближе друг к другу */
     #mobile-nav {
       position: fixed;
       bottom: 10px;
@@ -603,7 +605,6 @@
 <button id="theme-toggle">Светлая тема</button>
 
 <div id="app">
-  <!-- Слайд 0 (для мобильной карусели): Поиск -->
   <div id="slide-find" class="mobile-tab-slide hidden">
     <div id="find-view-box" class="hidden" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
       <div class="bitik-wrapper" id="find-viewer-box">
@@ -633,7 +634,7 @@
       </div>
     </div>
 
-    <div id="search-inputs-container" style="width: 300px; max-width: 85%; margin-top: 18vh;">
+    <div id="search-inputs-container" style="width: 300px; max-width: 85%;">
       <label for="input-coords">Координаты битика</label>
       <input type="text" id="input-coords" placeholder="1 1.052" autocomplete="off">
 
@@ -641,8 +642,6 @@
       <div id="search-error" class="error-text"></div>
     </div>
   </div>
-
-  <!-- Левая половина (ПК) / Слайд 1 (Мобильная лента) -->
   <div id="left-pane" class="mobile-tab-slide">
     <div id="view-container" class="hidden">
       <div class="bitik-wrapper" id="viewer-box">
@@ -666,7 +665,6 @@
     <div id="empty-spectrum-msg" class="hint hidden">В СПЕКТРе пока нет ни одного одобренного битика</div>
   </div>
 
-  <!-- Правая половина (ПК) / Слайд 2 (Мобильное создание) -->
   <div id="right-pane" class="mobile-tab-slide">
     <div id="menu-view" style="display: flex; flex-direction: column; align-items: center;">
       <h1 class="title">СПЕКТР</h1>
@@ -695,7 +693,6 @@
         </div>
       </div>
 
-      <!-- Палитра неоновых цветов под временем создания (инвертируется при смене темы) -->
       <div class="color-palette-bar" id="color-palette">
         <button type="button" class="color-swatch active" data-color="#ffffff" style="--swatch-color: #ffffff;" title="Базовый"></button>
         <button type="button" class="color-swatch" data-color="#ff1e56" style="--swatch-color: #ff1e56;" title="Красный"></button>
@@ -781,7 +778,6 @@
   let preloadedBitik = null;
   let seenHistory = [];
   let isAnimatingSwipe = false;
-  let isAnimatingTab = false;
   let isSubmitting = false;
   let pendingLockedCoords = null;
   let currentReserveToken = "";
@@ -831,7 +827,6 @@
       : 'Светлая тема';
   });
 
-  // Выбор неонового цвета кисти
   document.querySelectorAll('.color-swatch').forEach((swatch) => {
     swatch.addEventListener('click', () => {
       document.querySelectorAll('.color-swatch').forEach((s) => s.classList.remove('active'));
@@ -839,7 +834,6 @@
       currentBrushColor = swatch.dataset.color || '#ffffff';
     });
   });
-
   function formatUTCNow() {
     const d = new Date();
     const pad = (n) => String(n).padStart(2, '0');
@@ -898,6 +892,9 @@
     if (bitik && bitik.id) {
       seenHistory.push(bitik.id);
       if (seenHistory.length > 15) seenHistory.shift();
+      try {
+        localStorage.setItem('spektr_last_feed_bitik', JSON.stringify(bitik));
+      } catch (e) {}
     }
     emptyMsg.classList.add('hidden');
     viewerBox.classList.toggle('legacy-border', Boolean(bitik.is_legacy));
@@ -947,7 +944,6 @@
     return { data: data };
   }
 
-  // Фоновая предзагрузка следующего битика, чтобы свайпы и переключения были мгновенными
   async function preloadNextFeedBitik() {
     try {
       const res = await fetchRandomBitikData();
@@ -962,7 +958,6 @@
   async function loadRandomBitik(swipeDirection) {
     if (isAnimatingSwipe) return;
 
-    // Если битик уже загружен в ленте и мы просто переключили вкладку — не перезагружаем с чёрным экраном
     if (!swipeDirection && currentBitik && !viewContainer.classList.contains('hidden')) {
       return;
     }
@@ -1040,7 +1035,6 @@
     }, 250);
   }
 
-  // --- СВАЙПЫ В 4 СТОРОНЫ ПО БИТИКУ ---
   let swipeStartX = 0;
   let swipeStartY = 0;
   let isSwiping = false;
@@ -1113,7 +1107,6 @@
     }
   });
 
-  // --- ПОИСК БИТИКА ---
   document.getElementById('btn-back-to-search').addEventListener('click', () => {
     findViewBox.classList.add('hidden');
     lockedOverlay.classList.add('hidden');
@@ -1182,19 +1175,55 @@
     }
   });
 
-  // --- РИСОВАНИЕ ВЫБРАННЫМ НЕОНОВЫМ ЦВЕТОМ ---
+  // --- РИСОВАНИЕ БЕЗ ПРОПУСКОВ И С ТОНКИМ НЕОНОВЫМ СВЕЧЕНИЕМ ---
   const canvas = document.getElementById('draw-canvas');
   const ctx = canvas.getContext('2d');
   let isDrawing = false;
+  let lastDrawX = 0;
+  let lastDrawY = 0;
 
   function getClientCoords(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
     const scaleX = canvas.width / rect.width;
     const scaleY = canvas.height / rect.height;
     return {
-      x: (clientX - rect.left) * scaleX,
-      y: (clientY - rect.top) * scaleY
+      x: Math.round((clientX - rect.left) * scaleX * 10) / 10,
+      y: Math.round((clientY - rect.top) * scaleY * 10) / 10
     };
+  }
+
+  function drawSegment(x1, y1, x2, y2) {
+    const isNeon = currentBrushColor !== '#ffffff';
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    if (isNeon) {
+      ctx.save();
+      ctx.strokeStyle = currentBrushColor;
+      ctx.shadowColor = currentBrushColor;
+      ctx.shadowBlur = 2.5;
+      ctx.lineWidth = 3.0;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.strokeStyle = currentBrushColor;
+    ctx.fillStyle = currentBrushColor;
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = 3.4;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(x2, y2, 1.7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
   }
 
   function startStroke(clientX, clientY) {
@@ -1204,24 +1233,17 @@
     isDrawing = true;
     hasDrawn = true;
     const pos = getClientCoords(clientX, clientY);
-    ctx.strokeStyle = currentBrushColor;
-    ctx.shadowColor = 'transparent';
-    ctx.shadowBlur = 0;
-    ctx.lineWidth = 3.5;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
-    ctx.moveTo(pos.x, pos.y);
-    ctx.lineTo(pos.x + 0.1, pos.y + 0.1);
-    ctx.stroke();
+    lastDrawX = pos.x;
+    lastDrawY = pos.y;
+    drawSegment(pos.x, pos.y, pos.x, pos.y);
   }
-
 
   function moveStroke(clientX, clientY) {
     if (!isDrawing) return;
     const pos = getClientCoords(clientX, clientY);
-    ctx.lineTo(pos.x, pos.y);
-    ctx.stroke();
+    drawSegment(lastDrawX, lastDrawY, pos.x, pos.y);
+    lastDrawX = pos.x;
+    lastDrawY = pos.y;
   }
 
   function endStroke() {
@@ -1334,9 +1356,8 @@
     } else {
       clearInterval(timerInterval);
       currentMode = 'home';
-      drawContainer.classList.add('hidden');
-      createSettingsView.classList.add('hidden');
-      menuView.classList.remove('hidden');
+      resetDesktopPanes();
+      leftPane.classList.remove('hidden');
       app.classList.remove('split');
     }
   });
@@ -1420,9 +1441,8 @@
         goToMobileTab('random', true);
       } else {
         currentMode = 'home';
-        drawContainer.classList.add('hidden');
-        createSettingsView.classList.add('hidden');
-        menuView.classList.remove('hidden');
+        resetDesktopPanes();
+        leftPane.classList.remove('hidden');
         app.classList.remove('split');
       }
     }, 3000);
@@ -1469,7 +1489,6 @@
     ensureDraftInitialized();
   });
 
-  // --- 3-ЭКРАННАЯ КАРУСЕЛЬ TELEGRAM ДЛЯ МОБИЛЬНОЙ ВЕРСИИ ---
   const tabOrder = ['find', 'random', 'create'];
 
   function setupMobileCarousel() {
@@ -1565,8 +1584,24 @@
   });
 
   if (isMobile()) {
+    try {
+      const cached = JSON.parse(localStorage.getItem('spektr_last_feed_bitik'));
+      if (cached && cached.img) {
+        renderFeedBitik(cached);
+      }
+    } catch (e) {}
+
     setupMobileCarousel();
     goToMobileTab('random', false);
+
+    if (currentBitik) {
+      fetchRandomBitikData().then((res) => {
+        if (res.data) {
+          renderFeedBitik(res.data);
+          preloadNextFeedBitik();
+        }
+      }).catch(() => {});
+    }
   }
 </script>
 </body>
