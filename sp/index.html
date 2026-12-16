@@ -11,6 +11,7 @@
     --border: rgba(255, 255, 255, 0.25);
     --panel-bg: rgba(12, 12, 12, 0.85);
     --blur-bg: rgba(20, 20, 20, 0.72);
+    --neon-green: #00b84c;
     --invert: 0;
   }
 
@@ -20,6 +21,7 @@
     --border: rgba(0, 0, 0, 0.25);
     --panel-bg: rgba(242, 242, 242, 0.88);
     --blur-bg: rgba(235, 235, 235, 0.75);
+    --neon-green: #00943d;
     --invert: 1;
   }
 
@@ -126,7 +128,7 @@
   }
 
   button:disabled {
-    opacity: 0.45;
+    opacity: 0.35;
     cursor: default;
   }
 
@@ -143,7 +145,7 @@
     font-size: 0.95rem;
     outline: none;
     width: 100%;
-    margin-top: 6px;
+    margin-top: 8px;
     margin-bottom: 14px;
     transition: border-color 0.2s;
   }
@@ -175,8 +177,8 @@
 
   .bitik-wrapper {
     position: relative;
-    width: min(44vw, 80vh);
-    height: min(44vw, 80vh);
+    width: min(44vw, 76vh);
+    height: min(44vw, 76vh);
     border: 1px solid var(--border);
     display: flex;
     align-items: center;
@@ -207,35 +209,47 @@
     touch-action: none;
   }
 
-  .bitik-hover-zone {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 30%;
-    display: flex;
-    align-items: flex-end;
-    z-index: 5;
-  }
-
-  .bitik-overlay {
-    width: 100%;
-    background: var(--panel-bg);
-    backdrop-filter: blur(6px);
-    border-top: 1px solid var(--border);
-    padding: 8px 12px;
+  /* Панель информации ПОД битиком (не перекрывает рисунок) */
+  .bitik-meta-panel {
+    width: min(44vw, 76vh);
+    padding: 10px 2px 0;
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.72rem;
-    opacity: 0;
-    transition: opacity 0.25s ease;
-    pointer-events: none;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 0.74rem;
+    line-height: 1.45;
   }
 
-  .bitik-hover-zone:hover .bitik-overlay {
-    opacity: 1;
+  .bitik-meta-left {
+    opacity: 0.75;
+    text-align: left;
+  }
+
+  .bitik-meta-right {
+    text-align: right;
+  }
+
+  .coords-label {
+    font-weight: bold;
+    display: block;
+    opacity: 0.9;
+  }
+
+  .coords-copy-value {
+    display: inline-block;
+    margin-top: 2px;
+    color: var(--neon-green);
+    text-shadow: 0 0 8px rgba(0, 184, 76, 0.35);
+    font-weight: bold;
+    font-size: 0.86rem;
+    cursor: pointer;
+    user-select: all;
+    transition: opacity 0.2s;
+  }
+
+  .coords-copy-value:active {
+    opacity: 0.6;
   }
 
   .locked-blur-overlay {
@@ -266,7 +280,7 @@
   }
 
   .canvas-meta-bar {
-    width: min(44vw, 80vh);
+    width: min(44vw, 76vh);
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
@@ -288,14 +302,31 @@
   .hint {
     font-size: 0.78rem;
     opacity: 0.55;
-    margin-top: 14px;
+    margin-top: 12px;
     text-align: center;
-    max-width: min(44vw, 80vh);
+    max-width: min(44vw, 76vh);
   }
 
   .settings-box {
     width: 100%;
     max-width: 360px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .undo-row {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+    margin-top: 6px;
+  }
+
+  #btn-undo {
+    padding: 6px 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--fg);
   }
 
   .checkbox-row {
@@ -303,7 +334,7 @@
     align-items: center;
     gap: 10px;
     cursor: pointer;
-    margin: 20px 0 8px;
+    margin: 8px 0 6px;
     user-select: none;
   }
 
@@ -382,7 +413,7 @@
       height: auto;
       opacity: 1;
       border-right: none;
-      padding: 46px 16px 10px;
+      padding: 46px 16px 6px;
       align-items: center;
       justify-content: flex-start;
     }
@@ -392,7 +423,7 @@
       width: 100% !important;
       flex: 1;
       height: auto;
-      padding: 6px 16px 12px;
+      padding: 2px 16px 12px;
       align-items: center;
       justify-content: flex-start;
     }
@@ -403,36 +434,37 @@
     }
 
     .bitik-wrapper {
-      width: min(86vw, 48vh);
-      height: min(86vw, 48vh);
+      width: min(86vw, 46vh);
+      height: min(86vw, 46vh);
     }
 
+    .bitik-meta-panel,
     .canvas-meta-bar {
-      width: min(86vw, 48vh);
-      font-size: 0.68rem;
+      width: min(86vw, 46vh);
+      font-size: 0.7rem;
     }
 
     .hint {
       max-width: 86vw;
       font-size: 0.74rem;
-    }
-
-    .bitik-overlay {
-      opacity: 1;
-      font-size: 0.66rem;
+      margin-top: 10px;
     }
 
     .settings-box {
-      width: min(86vw, 48vh);
-      max-width: min(86vw, 48vh);
+      width: min(86vw, 46vh);
+      max-width: min(86vw, 46vh);
+    }
+
+    .undo-row {
+      margin-top: 2px;
     }
 
     .checkbox-row {
-      margin: 8px 0 4px;
+      margin: 4px 0 4px;
     }
 
     #pass-setup-box {
-      height: 44px;
+      height: 42px;
       display: flex;
       align-items: center;
     }
@@ -445,7 +477,7 @@
 
     .bottom-actions {
       position: static;
-      margin-top: 6px;
+      margin-top: 4px;
       width: 100%;
       justify-content: space-between;
     }
@@ -480,14 +512,16 @@
 
     .nav-icon-btn {
       border: 1px solid transparent;
-      padding: 10px 28px;
+      padding: 10px 24px;
       display: flex;
       align-items: center;
       justify-content: center;
       color: var(--fg);
-      opacity: 0.85;
+      opacity: 0.55;
+      transition: opacity 0.2s;
     }
 
+    .nav-icon-btn.active,
     .nav-icon-btn:hover {
       opacity: 1;
       background: transparent;
@@ -510,15 +544,21 @@
           <button id="btn-unlock" style="padding: 9px 20px;">Открыть</button>
           <div id="unlock-error" class="error-text"></div>
         </div>
+      </div>
 
-        <div class="bitik-hover-zone" id="view-hover-zone">
-          <div class="bitik-overlay">
-            <span id="view-time">Время создания: --.--.--. --:--:--</span>
-            <span id="view-coords">Координаты битика Высота: *,*** Широта: *,***</span>
-          </div>
+      <!-- Панель времени и координат ПОД битиком -->
+      <div class="bitik-meta-panel" id="view-meta-panel">
+        <div class="bitik-meta-left">
+          <div>Время создания:</div>
+          <div id="view-time">--.--.--. --:--:--</div>
+        </div>
+        <div class="bitik-meta-right">
+          <span class="coords-label">Координаты битика:</span>
+          <span id="view-coords" class="coords-copy-value" title="Нажмите, чтобы скопировать">* ***</span>
         </div>
       </div>
-      <div id="nav-hint" class="hint">Свайпните или используйте стрелки ↑ ↓ ← →</div>
+
+      <div id="nav-hint" class="hint">Свайп в любую сторону - случайный битик</div>
       <div id="research-wrap" class="hidden" style="text-align: center; margin-top: 12px;">
         <button id="btn-back-to-search" style="padding: 8px 16px; font-size: 0.8rem;">Искать другой битик</button>
       </div>
@@ -535,11 +575,8 @@
     </div>
 
     <div id="search-inputs-container" class="hidden" style="width: 300px; max-width: 85%;">
-      <label for="input-lat">Высота</label>
-      <input type="text" id="input-lat" placeholder="1" autocomplete="off">
-
-      <label for="input-lon">Широта</label>
-      <input type="text" id="input-lon" placeholder="1" autocomplete="off">
+      <label for="input-coords">Координаты битика</label>
+      <input type="text" id="input-coords" placeholder="1 1.052" autocomplete="off">
 
       <button id="btn-do-search" style="width: 100%;">Найти</button>
       <div id="search-error" class="error-text"></div>
@@ -564,6 +601,22 @@
     <div id="create-settings-view" class="settings-box hidden">
       <h2 class="desktop-only-title" style="font-weight: normal; font-size: 1.25rem;">Настройки битика</h2>
 
+      <!-- Стрелка отмены крайнего штриха и круговая стрелка полного сброса/новых координат -->
+      <div class="undo-row" style="gap: 8px;">
+        <button id="btn-undo" type="button" title="Отменить последний штрих" aria-label="Отменить последний штрих">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 14L4 9l5-5"></path>
+            <path d="M20 20v-7a4 4 0 0 0-4-4H4"></path>
+          </svg>
+        </button>
+        <button id="btn-reset-draft" type="button" title="Очистить битик и обновить координаты" aria-label="Очистить битик и обновить координаты" style="padding: 6px 10px; display: inline-flex; align-items: center; justify-content: center;">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+        </button>
+      </div>
+
       <label class="checkbox-row">
         <input type="checkbox" id="chk-hidden">
         <span>Скрытый</span>
@@ -583,15 +636,23 @@
   </div>
 </div>
 
+<!-- Нижняя прозрачная панель навигации из 3 кнопок: Лупа, Лента, Плюс -->
 <nav id="mobile-nav">
   <button id="mob-btn-search" class="nav-icon-btn" aria-label="Найти битик">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="11" cy="11" r="7"></circle>
       <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
     </svg>
   </button>
+  <button id="mob-btn-feed" class="nav-icon-btn active" aria-label="Лента случайных битиков">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="6" y="5" width="12" height="14" rx="1.5"></rect>
+      <line x1="8" y1="2" x2="16" y2="2"></line>
+      <line x1="8" y1="22" x2="16" y2="22"></line>
+    </svg>
+  </button>
   <button id="mob-btn-create" class="nav-icon-btn" aria-label="Создать битик">
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <line x1="12" y1="5" x2="12" y2="19"></line>
       <line x1="5" y1="12" x2="19" y2="12"></line>
     </svg>
@@ -613,6 +674,9 @@
   let isSubmitting = false;
   let pendingLockedCoords = null;
   let currentReserveToken = "";
+  let reservedCoordsText = "Высота: *,*** Широта: *,***";
+  let hasActiveDraft = false;
+  let strokeHistory = [];
   let timerInterval = null;
   let hasDrawn = false;
 
@@ -624,11 +688,17 @@
   const createSettingsView = document.getElementById('create-settings-view');
   const emptyMsg = document.getElementById('empty-spectrum-msg');
   const lockedOverlay = document.getElementById('locked-overlay');
-  const viewHoverZone = document.getElementById('view-hover-zone');
+  const viewMetaPanel = document.getElementById('view-meta-panel');
   const viewerBox = document.getElementById('viewer-box');
 
   function isMobile() {
     return window.innerWidth <= 820;
+  }
+
+  function updateMobileNavActive(mode) {
+    document.getElementById('mob-btn-search').classList.toggle('active', mode === 'find');
+    document.getElementById('mob-btn-feed').classList.toggle('active', mode === 'random');
+    document.getElementById('mob-btn-create').classList.toggle('active', mode === 'create');
   }
 
   const themeToggle = document.getElementById('theme-toggle');
@@ -665,9 +735,8 @@
 
   window.addEventListener('beforeunload', releaseCurrentReservation);
 
-  function resetPanels() {
+  function hideAllPanels() {
     clearInterval(timerInterval);
-    releaseCurrentReservation();
     viewerBox.style.transition = 'none';
     viewerBox.style.transform = 'translate(0, 0)';
     viewerBox.style.opacity = '1';
@@ -677,7 +746,7 @@
     createSettingsView.classList.add('hidden');
     emptyMsg.classList.add('hidden');
     lockedOverlay.classList.add('hidden');
-    viewHoverZone.classList.remove('hidden');
+    viewMetaPanel.classList.remove('hidden');
     menuView.classList.remove('hidden');
     document.getElementById('research-wrap').classList.add('hidden');
     document.getElementById('search-error').textContent = '';
@@ -685,13 +754,20 @@
     document.getElementById('unlock-error').textContent = '';
   }
 
-  function goHome() {
+  function discardDraftAndGoHome() {
+    releaseCurrentReservation();
+    hasActiveDraft = false;
+    strokeHistory = [];
+    hasDrawn = false;
+    reservedCoordsText = "Высота: *,*** Широта: *,***";
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
     if (isMobile()) {
       openRandomMode();
       return;
     }
     currentMode = 'home';
-    resetPanels();
+    hideAllPanels();
     app.classList.remove('split');
   }
 
@@ -703,20 +779,47 @@
     }
     emptyMsg.classList.add('hidden');
     lockedOverlay.classList.add('hidden');
-    viewHoverZone.classList.remove('hidden');
+    viewMetaPanel.classList.remove('hidden');
     document.getElementById('view-img').src = bitik.img;
-    document.getElementById('view-time').textContent = 'Время создания: ' + bitik.time;
-    document.getElementById('view-coords').textContent = 'Координаты битика Высота: ' + bitik.lat + ' Широта: ' + bitik.lon;
+    document.getElementById('view-time').textContent = bitik.time;
+
+    const coordsEl = document.getElementById('view-coords');
+    coordsEl.textContent = bitik.lat + ' ' + bitik.lon;
+    coordsEl.dataset.coords = bitik.lat + ' ' + bitik.lon;
+
     document.getElementById('nav-hint').style.display = isRandomMode ? 'block' : 'none';
     document.getElementById('research-wrap').classList.toggle('hidden', isRandomMode);
     viewContainer.classList.remove('hidden');
   }
 
+  // Копирование координат по нажатию
+  const viewCoordsEl = document.getElementById('view-coords');
+  viewCoordsEl.addEventListener('click', async () => {
+    const raw = viewCoordsEl.dataset.coords || viewCoordsEl.textContent.trim();
+    if (!raw || raw.includes('*')) return;
+    try {
+      await navigator.clipboard.writeText(raw);
+    } catch (e) {
+      const tmp = document.createElement('textarea');
+      tmp.value = raw;
+      document.body.appendChild(tmp);
+      tmp.select();
+      document.execCommand('copy');
+      document.body.removeChild(tmp);
+    }
+    viewCoordsEl.textContent = 'Скопировано!';
+    setTimeout(() => {
+      if (viewCoordsEl.dataset.coords) {
+        viewCoordsEl.textContent = viewCoordsEl.dataset.coords;
+      }
+    }, 1100);
+  });
+
   function displayLockedBlur(lat, lon) {
     pendingLockedCoords = { lat: lat, lon: lon };
     emptyMsg.classList.add('hidden');
     searchInputsContainer.classList.add('hidden');
-    viewHoverZone.classList.add('hidden');
+    viewMetaPanel.classList.add('hidden');
     document.getElementById('nav-hint').style.display = 'none';
     document.getElementById('research-wrap').classList.remove('hidden');
     document.getElementById('view-img').src = '';
@@ -800,12 +903,14 @@
 
   function openRandomMode() {
     currentMode = 'random';
-    resetPanels();
+    updateMobileNavActive('random');
+    hideAllPanels();
     app.classList.add('split');
     loadRandomBitik(null);
   }
 
   document.getElementById('btn-random').addEventListener('click', openRandomMode);
+  document.getElementById('mob-btn-feed').addEventListener('click', openRandomMode);
 
   window.addEventListener('keydown', (e) => {
     if (currentMode !== 'random') return;
@@ -821,7 +926,7 @@
     }
   });
 
-  // Свайпы в 4 стороны (Pointer + Touch для стабильной работы в Android Chrome)
+  // Свайпы в 4 стороны по квадрату битика
   let swipeStartX = 0;
   let swipeStartY = 0;
   let isSwiping = false;
@@ -891,14 +996,13 @@
     if (e.pointerType === 'mouse') onSwipeEnd(e.clientX, e.clientY);
   });
 
-  // --- ПОИСК БИТИКА ---
   function openFindMode() {
     currentMode = 'find';
-    resetPanels();
+    updateMobileNavActive('find');
+    hideAllPanels();
     app.classList.add('split');
     searchInputsContainer.classList.remove('hidden');
-    document.getElementById('input-lat').value = '';
-    document.getElementById('input-lon').value = '';
+    document.getElementById('input-coords').value = '';
   }
 
   document.getElementById('btn-find').addEventListener('click', openFindMode);
@@ -912,17 +1016,20 @@
   });
 
   document.getElementById('btn-do-search').addEventListener('click', async () => {
-    const lat = document.getElementById('input-lat').value.trim();
-    const lon = document.getElementById('input-lon').value.trim();
+    const rawInput = document.getElementById('input-coords').value.trim();
     const errEl = document.getElementById('search-error');
 
     errEl.textContent = '';
     viewContainer.classList.add('hidden');
 
-    if (!lat || !lon) {
+    const parts = rawInput.split(/\s+/);
+    if (parts.length !== 2 || !parts[0] || !parts[1]) {
       errEl.textContent = 'сейчас не существует битика координаты которого вы ввели';
       return;
     }
+
+    const lat = parts[0];
+    const lon = parts[1];
 
     try {
       const url = API_URL + '/api/bitiks/find?lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lon);
@@ -986,6 +1093,9 @@
   }
 
   function startStroke(clientX, clientY) {
+    strokeHistory.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+    if (strokeHistory.length > 40) strokeHistory.shift();
+
     isDrawing = true;
     hasDrawn = true;
     const pos = getClientCoords(clientX, clientY);
@@ -1009,6 +1119,25 @@
   function endStroke() {
     isDrawing = false;
   }
+
+  document.getElementById('btn-undo').addEventListener('click', () => {
+    if (strokeHistory.length === 0) return;
+    const prevState = strokeHistory.pop();
+    ctx.putImageData(prevState, 0, 0);
+    if (strokeHistory.length === 0) {
+      hasDrawn = false;
+    }
+  });
+
+  document.getElementById('btn-reset-draft').addEventListener('click', async () => {
+    releaseCurrentReservation();
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    strokeHistory = [];
+    hasDrawn = false;
+    reservedCoordsText = 'Высота: *,*** Широта: *,***';
+    document.getElementById('reserved-coords').textContent = reservedCoordsText;
+    await requestNewSlotReservation();
+  });
 
   canvas.addEventListener('touchstart', (e) => {
     if (e.cancelable) e.preventDefault();
@@ -1039,22 +1168,28 @@
     if (e.pointerType === 'mouse') endStroke();
   });
 
+  async function requestNewSlotReservation() {
+    try {
+      const res = await fetch(API_URL + '/api/bitiks/reserve', { method: 'POST' });
+      if (res.ok) {
+        const data = await res.json();
+        currentReserveToken = data.token;
+        reservedCoordsText = 'Высота: ' + data.lat + ' Широта: ' + data.lon;
+        document.getElementById('reserved-coords').textContent = reservedCoordsText;
+      }
+    } catch (e) {
+      console.error('Ошибка бронирования слота:', e);
+    }
+  }
+
   async function openCreateMode() {
     currentMode = 'create';
-    resetPanels();
+    updateMobileNavActive('create');
+    hideAllPanels();
     app.classList.add('split');
     menuView.classList.add('hidden');
     drawContainer.classList.remove('hidden');
     createSettingsView.classList.remove('hidden');
-
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    hasDrawn = false;
-    isSubmitting = false;
-    currentReserveToken = "";
-    document.getElementById('chk-hidden').checked = false;
-    document.getElementById('pass-setup-box').classList.add('hidden');
-    document.getElementById('input-new-pass').value = '';
-    document.getElementById('reserved-coords').textContent = 'Высота: *,*** Широта: *,***';
 
     const submitBtn = document.getElementById('btn-submit');
     submitBtn.disabled = false;
@@ -1066,16 +1201,24 @@
     tick();
     timerInterval = setInterval(tick, 1000);
 
-    try {
-      const res = await fetch(API_URL + '/api/bitiks/reserve', { method: 'POST' });
-      if (res.ok) {
-        const data = await res.json();
-        currentReserveToken = data.token;
-        document.getElementById('reserved-coords').textContent = 'Высота: ' + data.lat + ' Широта: ' + data.lon;
-      }
-    } catch (e) {
-      console.error('Ошибка бронирования слота:', e);
+    if (hasActiveDraft) {
+      document.getElementById('reserved-coords').textContent = reservedCoordsText;
+      return;
     }
+
+    hasActiveDraft = true;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    strokeHistory = [];
+    hasDrawn = false;
+    isSubmitting = false;
+    currentReserveToken = "";
+    reservedCoordsText = 'Высота: *,*** Широта: *,***';
+    document.getElementById('chk-hidden').checked = false;
+    document.getElementById('pass-setup-box').classList.add('hidden');
+    document.getElementById('input-new-pass').value = '';
+    document.getElementById('reserved-coords').textContent = reservedCoordsText;
+
+    await requestNewSlotReservation();
   }
 
   document.getElementById('btn-create').addEventListener('click', openCreateMode);
@@ -1085,7 +1228,7 @@
     document.getElementById('pass-setup-box').classList.toggle('hidden', !e.target.checked);
   });
 
-  document.getElementById('btn-cancel').addEventListener('click', goHome);
+  document.getElementById('btn-cancel').addEventListener('click', discardDraftAndGoHome);
 
   const submitBtn = document.getElementById('btn-submit');
   submitBtn.addEventListener('click', async () => {
@@ -1147,6 +1290,12 @@
       return;
     }
 
+    hasActiveDraft = false;
+    strokeHistory = [];
+    hasDrawn = false;
+    reservedCoordsText = 'Высота: *,*** Широта: *,***';
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
     isSubmitting = false;
     submitBtn.disabled = false;
     submitBtn.textContent = 'Отправить битик на проверку';
@@ -1155,8 +1304,52 @@
     modal.style.display = 'flex';
     setTimeout(() => {
       modal.style.display = 'none';
-      goHome();
+      if (isMobile()) {
+        openRandomMode();
+      } else {
+        currentMode = 'home';
+        hideAllPanels();
+        app.classList.remove('split');
+      }
     }, 3000);
+  });
+
+  let navSwipeStartX = 0;
+  let navSwipeStartY = 0;
+  let isNavSwiping = false;
+
+  document.addEventListener('touchstart', (e) => {
+    if (!isMobile() || e.touches.length !== 1) return;
+    if (e.target.closest('#viewer-box') || e.target.closest('#draw-canvas') || e.target.closest('input, button, label')) {
+      isNavSwiping = false;
+      return;
+    }
+    navSwipeStartX = e.touches[0].clientX;
+    navSwipeStartY = e.touches[0].clientY;
+    isNavSwiping = true;
+  }, { passive: true });
+
+  document.addEventListener('touchend', (e) => {
+    if (!isNavSwiping || !isMobile()) return;
+    isNavSwiping = false;
+    const dx = e.changedTouches[0].clientX - navSwipeStartX;
+    const dy = e.changedTouches[0].clientY - navSwipeStartY;
+
+    if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+
+    const tabs = ['find', 'random', 'create'];
+    const idx = tabs.indexOf(currentMode);
+    if (idx === -1) return;
+
+    if (dx < 0 && idx < tabs.length - 1) {
+      const next = tabs[idx + 1];
+      if (next === 'random') openRandomMode();
+      if (next === 'create') openCreateMode();
+    } else if (dx > 0 && idx > 0) {
+      const prev = tabs[idx - 1];
+      if (prev === 'find') openFindMode();
+      if (prev === 'random') openRandomMode();
+    }
   });
 
   if (isMobile()) {
