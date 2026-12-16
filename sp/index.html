@@ -60,10 +60,16 @@
     position: relative;
   }
 
-  #app.split #left-pane {
+  #app.split #left-pane,
+  #app.split #slide-find {
     width: 50%;
     opacity: 1;
-    border-right-color: var(--border);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
   }
 
   #right-pane {
@@ -458,15 +464,21 @@
     }
 
     .mobile-tab-slide {
-      width: 100vw;
+      width: 100vw !important;
       height: 100%;
       flex-shrink: 0;
+      opacity: 1 !important;
+      border-right: none !important;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
       padding: 46px 16px 10px;
       overflow-y: auto;
+    }
+
+    #search-inputs-container {
+      margin-top: 18vh;
     }
 
     #menu-view,
@@ -1417,13 +1429,22 @@
   });
 
   // --- РЕЖИМЫ ПК ---
-  document.getElementById('btn-random').addEventListener('click', () => {
-    if (isMobile()) return;
-    currentMode = 'random';
+  function resetDesktopPanes() {
     slideFind.classList.add('hidden');
+    slideFind.style.width = '';
+    leftPane.classList.add('hidden');
+    leftPane.style.width = '';
+    viewContainer.classList.add('hidden');
     drawContainer.classList.add('hidden');
     createSettingsView.classList.add('hidden');
     menuView.classList.remove('hidden');
+  }
+
+  document.getElementById('btn-random').addEventListener('click', () => {
+    if (isMobile()) return;
+    currentMode = 'random';
+    resetDesktopPanes();
+    leftPane.classList.remove('hidden');
     app.classList.add('split');
     loadRandomBitik(null);
   });
@@ -1431,22 +1452,16 @@
   document.getElementById('btn-find').addEventListener('click', () => {
     if (isMobile()) return;
     currentMode = 'find';
-    viewContainer.classList.add('hidden');
-    drawContainer.classList.add('hidden');
-    createSettingsView.classList.add('hidden');
-    menuView.classList.remove('hidden');
+    resetDesktopPanes();
     slideFind.classList.remove('hidden');
-    slideFind.style.width = '50%';
-    leftPane.classList.add('hidden');
     app.classList.add('split');
   });
 
   document.getElementById('btn-create').addEventListener('click', () => {
     if (isMobile()) return;
     currentMode = 'create';
-    slideFind.classList.add('hidden');
+    resetDesktopPanes();
     leftPane.classList.remove('hidden');
-    viewContainer.classList.add('hidden');
     menuView.classList.add('hidden');
     drawContainer.classList.remove('hidden');
     createSettingsView.classList.remove('hidden');
